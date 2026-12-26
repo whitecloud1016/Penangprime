@@ -1,0 +1,3388 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PENANG PRIME | 槟城臻选</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', '"Noto Serif SC"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans SC"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            alabaster: '#F7F5F0',
+            stoneBg: '#EDEAE2',
+            surface: '#FFFFFF',
+            obsidian: '#141413',
+            obsidianSoft: '#232220',
+            charcoal: '#6A665F',
+            bronze: '#B89668',
+            bronzeDark: '#947448',
+            bronzeLight: '#D8BE96',
+            waGreen: '#25D366',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F7F5F0;
+      color: #141413;
+      font-family: "Plus Jakarta Sans", "Noto Sans SC", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hairline {
+      border-color: rgba(20, 20, 19, 0.10);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    input[type="range"] {
+      accent-color: #B89668;
+    }
+    .frosted-lock {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      background: rgba(247, 245, 240, 0.76);
+    }
+    .blur-locked {
+      filter: blur(5px);
+      user-select: none;
+      pointer-events: none;
+    }
+    /* Visual CMS Edit Mode Styles */
+    body.cms-edit-mode [data-cms-box] {
+      position: relative;
+      outline: 1.5px dashed rgba(184, 150, 104, 0.55);
+      outline-offset: 2px;
+      transition: outline-color 0.2s ease;
+    }
+    body.cms-edit-mode [data-cms-box]:hover {
+      outline: 2px solid #B89668;
+    }
+    body.cms-edit-mode [contenteditable="true"] {
+      cursor: text;
+      border-radius: 4px;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    body.cms-edit-mode [contenteditable="true"]:hover {
+      background-color: rgba(184, 150, 104, 0.14);
+    }
+    body.cms-edit-mode [contenteditable="true"]:focus {
+      outline: none;
+      background-color: rgba(184, 150, 104, 0.22);
+      box-shadow: 0 0 0 2px #B89668;
+    }
+    .cms-box-toolbar {
+      display: none;
+    }
+    body.cms-edit-mode [data-cms-box] > .cms-box-toolbar {
+      display: inline-flex;
+    }
+    .cms-img-upload-btn {
+      display: none;
+    }
+    body.cms-edit-mode .cms-img-upload-btn {
+      display: inline-flex;
+    }
+  </style>
+</head>
+<body class="bg-alabaster text-obsidian selection:bg-bronze/20 selection:text-obsidian overflow-x-hidden">
+
+  <!-- ==================== 0. VISUAL CMS EDITOR TOOLBAR (HIDDEN UNTIL 5-TAP UNLOCK) ==================== -->
+  <div id="cmsEditorBar" class="hidden sticky top-0 z-50 bg-obsidian text-white border-b border-bronze/50 shadow-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="px-2.5 py-0.5 rounded-full bg-bronze text-obsidian font-bold tracking-wider uppercase text-[10px]">CMS EDIT MODE</span>
+        <span class="text-white/85 hidden sm:inline">点击任意文字直接修改 · 点击图片上传替换 · 模块支持移动与删除</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="openLeadsFromCms()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium transition-colors">
+          客户后台 (CRM)
+        </button>
+        <button type="button" onclick="restoreAllCmsChanges()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-red-500/80 text-white font-medium transition-colors">
+          恢复默认
+        </button>
+        <button type="button" onclick="exportEditedHtml()" class="px-3.5 py-1.5 rounded-lg bg-bronze hover:bg-bronzeLight text-obsidian font-semibold transition-colors">
+          导出已修改网页 (.html)
+        </button>
+        <button type="button" onclick="exitCmsEditMode()" class="px-3.5 py-1.5 rounded-lg bg-white text-obsidian hover:bg-stoneBg font-semibold transition-colors">
+          完成退出
+        </button>
+      </div>
+    </div>
+  </div>
+  <input id="cmsHiddenFileInput" type="file" accept="image/*" class="hidden" onchange="handleCmsPhotoSelected(event)" />
+  <input id="cmsMultiPhotoInput" type="file" accept="image/*" multiple class="hidden" onchange="handleCmsMultiPhotoSelected(event)" />
+
+  <!-- ==================== 1. STICKY NAVBAR ==================== -->
+  <header class="sticky top-0 z-40 bg-alabaster/92 backdrop-blur-md border-b hairline">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <!-- Brand (Tap 5 times to enter Visual CMS Edit Mode) -->
+      <a href="#" id="brandLogoTrigger" onclick="handleBrandLogoTap(event)" class="flex items-center gap-3 shrink-0 select-none">
+        <div class="w-9 h-9 rounded-xl bg-obsidian text-bronzeLight flex items-center justify-center font-serif font-semibold text-lg tracking-wider shadow-sm">
+          PP
+        </div>
+        <div class="leading-tight">
+          <div class="font-serif text-lg sm:text-xl font-semibold tracking-[0.14em] text-obsidian">PENANG PRIME</div>
+          <div class="text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-charcoal" data-i18n="brand_sub">槟城臻选新盘情报</div>
+        </div>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-7 text-xs font-medium uppercase tracking-[0.14em] text-charcoal">
+        <a href="#properties" class="hover:text-bronzeDark transition-colors" data-i18n="nav_properties">精选楼盘</a>
+        <button type="button" onclick="handleCompareNavClick()" class="hover:text-bronzeDark transition-colors uppercase tracking-[0.14em] flex items-center gap-1.5">
+          <span data-i18n="nav_compare">对比矩阵</span>
+          <span id="navCompareBadge" class="hidden px-1.5 py-0.5 rounded-full bg-bronze text-obsidian text-[10px] font-bold leading-none">0</span>
+        </button>
+        <a href="#calculator" class="hover:text-bronzeDark transition-colors" data-i18n="nav_calculator">房贷试算</a>
+        <a href="#insights" class="hover:text-bronzeDark transition-colors" data-i18n="nav_insights">置业洞察</a>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button id="navUnlockBtn" type="button" onclick="openRegisterModal()"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-bronze/15 hover:bg-bronze/25 border border-bronze/40 text-bronzeDark text-[11px] font-semibold tracking-wider transition-colors">
+          <span>🔒</span>
+          <span data-i18n="nav_register">VIP 注册解锁</span>
+        </button>
+
+        <!-- Language Toggle -->
+        <button type="button" onclick="toggleLanguage()" aria-label="Switch Language"
+          class="inline-flex items-center p-1 rounded-full bg-white border hairline shadow-sm hover:border-bronze transition-colors text-[11px] font-semibold tracking-wider">
+          <span id="pillZh" class="px-2.5 sm:px-3 py-1 rounded-full bg-obsidian text-white transition-all">中文</span>
+          <span id="pillEn" class="px-2.5 sm:px-3 py-1 rounded-full text-charcoal transition-all">EN</span>
+        </button>
+
+        <!-- Direct WhatsApp -->
+        <button type="button" onclick="openGeneralWhatsApp()"
+          class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-obsidian hover:bg-obsidianSoft text-white text-xs font-medium tracking-wider transition-colors shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-waGreen"></span>
+          <span class="hidden sm:inline" data-i18n="nav_wa">WhatsApp</span>
+          <span class="sm:hidden">WA</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 2. PERSONALIZED WELCOME BANNER (UNLOCKED STATE) ==================== -->
+  <div id="welcomeBanner" class="hidden bg-obsidian text-white border-b border-bronze/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 text-xs sm:text-sm">
+        <button type="button" onclick="openRegisterModal()"
+          class="px-2.5 py-0.5 rounded-full bg-bronze hover:bg-bronzeLight text-obsidian text-[10px] font-bold uppercase tracking-wider transition-colors">
+          VIP Access
+        </button>
+        <span id="welcomeText" class="text-white/95 font-medium"></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="matchVisitorProfile()"
+          class="px-3.5 py-1.5 rounded-full bg-bronze hover:bg-bronzeLight text-obsidian text-xs font-semibold tracking-wide transition-colors" data-i18n="btn_match_profile">
+          按我的预算与需求筛选
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. FULL-BLEED EDITORIAL HERO ==================== -->
+  <div id="cmsSectionsRoot">
+  <section data-cms-box="sec-hero" class="relative bg-obsidian text-white overflow-hidden">
+    <div class="absolute inset-0">
+      <img data-cms-img="hero_bg" src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1920&q=85"
+        onerror="this.src='https://placehold.co/1920x900/141413/B89668?text=PENANG+PRIME'"
+        alt="Penang Luxury Waterfront Architecture"
+        class="w-full h-full object-cover opacity-40 scale-105" />
+      <div class="absolute inset-0 bg-gradient-to-b from-obsidian/80 via-obsidian/65 to-obsidian"></div>
+    </div>
+    <button type="button" onclick="triggerCmsPhotoUpload('hero_bg', event)"
+      class="cms-img-upload-btn absolute top-4 left-4 z-30 items-center gap-1.5 px-3 py-1.5 rounded-full bg-obsidian/90 hover:bg-bronze text-white hover:text-obsidian border border-bronze/60 text-[11px] font-semibold shadow-lg transition-colors">
+      📷 更换首图背景
+    </button>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-20 pb-12 sm:pb-16">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-[11px] uppercase tracking-[0.2em] text-bronzeLight mb-6">
+          <span class="w-1.5 h-1.5 rounded-full bg-bronzeLight"></span>
+          <span data-i18n="hero_eyebrow">槟城严选新盘数据库 · 2026 VIP 专享版</span>
+        </div>
+        <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.12] tracking-tight text-white" data-i18n="hero_title">
+          甄选槟城核心地段，<br class="hidden sm:inline" />一眼洞悉全岛新盘价值。
+        </h1>
+        <p class="mt-5 text-sm sm:text-base text-white/75 leading-relaxed max-w-2xl" data-i18n="hero_sub">
+          汇聚槟城海滨走廊、乔治市、安达曼岛、丹绒道光、武吉甘密、峇六拜与威省共 11 个精选新盘。完成 VIP 访客登记，即可免费解锁全部参考价目、户型配置、多盘对比矩阵及 60% DSR 房贷试算。
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <button id="heroUnlockBtn" type="button" onclick="openRegisterModal()"
+            class="px-6 py-3 rounded-full bg-bronze hover:bg-bronzeLight text-obsidian text-xs sm:text-sm font-semibold tracking-wider transition-colors shadow-md flex items-center gap-2">
+            <span>🔒</span>
+            <span data-i18n="hero_cta_unlock">VIP 注册解锁全部 11 盘资料</span>
+          </button>
+          <a href="#properties" class="px-6 py-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-white text-xs sm:text-sm font-medium tracking-wider transition-colors" data-i18n="hero_cta_browse">
+            预览全部 11 个楼盘
+          </a>
+        </div>
+      </div>
+
+      <!-- 4 Interactive Summary Stat Cards -->
+      <div id="heroStatsGrid" class="mt-12 pt-8 border-t border-white/15 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+        <button data-cms-box="stat-1" type="button" onclick="quickFilterFromStat('all')"
+          class="text-left p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-bronze/60 transition-all group">
+          <div class="font-serif text-3xl sm:text-4xl font-semibold text-bronzeLight group-hover:text-white transition-colors">11</div>
+          <div class="text-xs text-white/90 font-medium mt-1" data-i18n="stat_1_title">全部精选新盘</div>
+          <div class="text-[11px] text-white/55 mt-0.5" data-i18n="stat_1_sub">点击查看完整目录 →</div>
+        </button>
+
+        <button data-cms-box="stat-2" type="button" onclick="quickFilterFromStat('waterfront_gelugor')"
+          class="text-left p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-bronze/60 transition-all group">
+          <div class="font-serif text-3xl sm:text-4xl font-semibold text-bronzeLight group-hover:text-white transition-colors">04</div>
+          <div class="text-xs text-white/90 font-medium mt-1" data-i18n="stat_2_title">槟城海滨与牛汝莪</div>
+          <div class="text-[11px] text-white/55 mt-0.5" data-i18n="stat_2_sub">海滨走廊 · 武吉甘密 →</div>
+        </button>
+
+        <button data-cms-box="stat-3" type="button" onclick="quickFilterFromStat('georgetown_andaman')"
+          class="text-left p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-bronze/60 transition-all group">
+          <div class="font-serif text-3xl sm:text-4xl font-semibold text-bronzeLight group-hover:text-white transition-colors">03</div>
+          <div class="text-xs text-white/90 font-medium mt-1" data-i18n="stat_3_title">乔治市与安达曼岛</div>
+          <div class="text-[11px] text-white/55 mt-0.5" data-i18n="stat_3_sub">新关仔角 · 百万富翁街 →</div>
+        </button>
+
+        <button data-cms-box="stat-4" type="button" onclick="quickFilterFromStat('other_growth')"
+          class="text-left p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-bronze/60 transition-all group">
+          <div class="font-serif text-3xl sm:text-4xl font-semibold text-bronzeLight group-hover:text-white transition-colors">04</div>
+          <div class="text-xs text-white/90 font-medium mt-1" data-i18n="stat_4_title">丹绒道光 / 峇六拜 / 威省</div>
+          <div class="text-[11px] text-white/55 mt-0.5" data-i18n="stat_4_sub">峇都加湾 · 大山脚 · 过山 →</div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. CONSULTANT TRUST BAR ==================== -->
+  <section data-cms-box="sec-advisor" class="bg-white border-b hairline">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-full bg-obsidian text-bronzeLight flex items-center justify-center font-serif font-semibold text-lg shrink-0">
+          JY
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-serif font-semibold text-obsidian text-lg">Jing Yi</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-alabaster border hairline text-[10px] font-semibold text-bronzeDark uppercase tracking-wider" data-i18n="advisor_role">槟城房产置业顾问</span>
+          </div>
+          <p class="text-xs text-charcoal mt-0.5" data-i18n="advisor_desc">专注槟城精选新盘 · 透明数据对比 · 免费协助贷款评估与预约看房</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="inline-flex items-center rounded-full bg-alabaster border hairline overflow-hidden text-xs">
+          <a href="https://www.instagram.com/jingyiii1016" target="_blank" rel="noopener noreferrer"
+            class="px-3 py-2 font-medium text-obsidian hover:text-bronzeDark transition-colors">
+            Instagram
+          </a>
+          <a href="https://www.tiktok.com/@jingyiii1016" target="_blank" rel="noopener noreferrer"
+            class="px-3 py-2 border-l hairline font-medium text-obsidian hover:text-bronzeDark transition-colors">
+            TikTok · @jingyiii1016
+          </a>
+          <button type="button" onclick="copySocialHandle()" title="Copy @jingyiii1016" aria-label="Copy social handle"
+            class="px-2.5 py-2 border-l hairline text-charcoal hover:bg-stoneBg hover:text-obsidian transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+          </button>
+        </div>
+
+        <a href="tel:+601138869999"
+          class="px-3.5 py-2 rounded-full bg-alabaster border hairline text-xs font-medium text-obsidian hover:border-bronze transition-colors">
+          +60 11-3886 9999
+        </a>
+
+        <button type="button" onclick="openGeneralWhatsApp()"
+          class="px-4 py-2 rounded-full bg-obsidian hover:bg-obsidianSoft text-white text-xs font-medium tracking-wider transition-colors flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-waGreen"></span>
+          <span data-i18n="advisor_wa_btn">一对一咨询</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. SEARCH, FILTER & PROPERTIES DIRECTORY ==================== -->
+  <main id="properties" data-cms-box="sec-properties" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-[0.2em] text-bronzeDark" data-i18n="dir_eyebrow">CURATED PORTFOLIO</div>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-obsidian mt-1" data-i18n="dir_title">槟城精选新盘目录</h2>
+      </div>
+      <div class="text-xs text-charcoal flex items-center gap-2.5">
+        <span id="resultCountText">显示 11 / 11 个项目</span>
+        <button type="button" onclick="resetAllFilters()" class="underline hover:text-obsidian transition-colors" data-i18n="btn_reset">重置筛选</button>
+      </div>
+    </div>
+
+    <!-- Filter Panel -->
+    <div class="bg-white rounded-3xl border hairline p-4 sm:p-6 shadow-sm space-y-4 mb-8">
+      <!-- Row 1: Search, Tenure, Sort, View Mode -->
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-charcoal absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+          <input id="searchInput" type="text" oninput="handleSearch(this.value)" placeholder="搜索楼盘名称、区域、户型或地标..."
+            class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-alabaster border hairline text-sm text-obsidian placeholder:text-charcoal/70 focus:outline-none focus:border-bronze transition-colors" />
+          <button id="clearSearchBtn" type="button" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-charcoal hover:text-obsidian text-xs font-bold">✕</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select id="tenureSelect" onchange="handleTenure(this.value)"
+            class="px-3.5 py-2.5 rounded-xl bg-alabaster border hairline text-xs font-medium text-obsidian focus:outline-none focus:border-bronze">
+          </select>
+
+          <select id="sortSelect" onchange="handleSort(this.value)"
+            class="px-3.5 py-2.5 rounded-xl bg-alabaster border hairline text-xs font-medium text-obsidian focus:outline-none focus:border-bronze">
+          </select>
+
+          <div class="inline-flex p-1 rounded-xl bg-alabaster border hairline">
+            <button id="viewGridBtn" type="button" onclick="setViewMode('grid')"
+              class="px-3 py-1.5 rounded-lg text-xs font-medium bg-obsidian text-white transition-all flex items-center gap-1.5">
+              <span data-i18n="view_card">画册</span>
+            </button>
+            <button id="viewListBtn" type="button" onclick="setViewMode('list')"
+              class="px-3 py-1.5 rounded-lg text-xs font-medium text-charcoal hover:text-obsidian transition-all flex items-center gap-1.5">
+              <span data-i18n="view_list">列表</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: 7 Area Tabs -->
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-3 border-t hairline">
+        <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-charcoal shrink-0 sm:w-20" data-i18n="filter_region">区域板块</span>
+        <div id="regionPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+
+      <!-- Row 3: Purpose Pills -->
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-3 border-t hairline">
+        <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-charcoal shrink-0 sm:w-20" data-i18n="filter_purpose">置业用途</span>
+        <div id="purposePills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+    </div>
+
+    <!-- Properties Grid / List -->
+    <div id="propertiesContainer"></div>
+  </main>
+
+  <!-- ==================== 6. 60% DSR MALAYSIA MORTGAGE CALCULATOR (LOCKABLE) ==================== -->
+  <section id="calculator" data-cms-box="sec-calculator" class="bg-stoneBg/60 border-y hairline py-14 sm:py-20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <div class="text-[11px] font-semibold uppercase tracking-[0.2em] text-bronzeDark">MORTGAGE &amp; 60% DSR</div>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-obsidian mt-1" data-i18n="calc_title">马来西亚房贷与 60% DSR 试算器</h2>
+        <p class="text-xs sm:text-sm text-charcoal mt-2" data-i18n="calc_sub">调节房价、头期、利率与供期，即时掌握每月供款与银行 60% DSR 稳健参考月收入。</p>
+      </div>
+
+      <div class="relative bg-white rounded-3xl border hairline p-6 sm:p-8 shadow-sm overflow-hidden">
+        <!-- Lock Overlay for Calculator -->
+        <div id="calcLockOverlay" class="absolute inset-0 z-20 frosted-lock flex flex-col items-center justify-center p-6 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-obsidian text-bronzeLight flex items-center justify-center text-xl mb-3 shadow-md">🔒</div>
+          <h3 class="font-serif text-2xl font-semibold text-obsidian" data-i18n="lock_calc_title">注册解锁 60% DSR 房贷试算器</h3>
+          <p class="text-xs text-charcoal mt-1.5 max-w-md" data-i18n="lock_calc_sub">完成 30 秒 VIP 登记，立即使用实时月供试算并将结果一键发送给顾问评估。</p>
+          <button type="button" onclick="openRegisterModal()" class="mt-4 px-6 py-2.5 rounded-full bg-obsidian hover:bg-obsidianSoft text-white text-xs font-semibold tracking-wider shadow-md transition-colors" data-i18n="btn_register_unlock">
+            🔒 注册解锁完整资料
+          </button>
+        </div>
+
+        <div id="calcInner" class="blur-locked transition-all duration-300">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <label for="calcPrice" class="text-xs font-medium text-charcoal" data-i18n="calc_price">房产价格 (Property Price)</label>
+                <span id="priceDisplay" class="font-serif text-xl font-semibold text-obsidian">RM 750,000</span>
+              </div>
+              <input id="calcPrice" type="range" min="350000" max="2000000" step="10000" value="750000" oninput="updateCalculator()" class="w-full cursor-pointer" />
+              <div class="flex justify-between text-[10px] text-charcoal mt-1">
+                <span>RM 350k</span><span>RM 1.0M</span><span>RM 2.0M</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <label for="calcDown" class="text-xs font-medium text-charcoal" data-i18n="calc_down">头期比例 (Downpayment %)</label>
+                <span id="downPctDisplay" class="font-serif text-xl font-semibold text-obsidian">10%</span>
+              </div>
+              <input id="calcDown" type="range" min="0" max="40" step="5" value="10" oninput="updateCalculator()" class="w-full cursor-pointer" />
+              <div class="flex justify-between text-[10px] text-charcoal mt-1">
+                <span>0%</span><span>10%</span><span>20%</span><span>40%</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <label for="calcRate" class="text-xs font-medium text-charcoal" data-i18n="calc_rate">贷款利率 (Interest Rate %)</label>
+                <span id="rateDisplay" class="font-serif text-xl font-semibold text-obsidian">3.85%</span>
+              </div>
+              <input id="calcRate" type="range" min="3.20" max="5.00" step="0.05" value="3.85" oninput="updateCalculator()" class="w-full cursor-pointer" />
+              <div class="flex justify-between text-[10px] text-charcoal mt-1">
+                <span>3.20%</span><span>3.85%</span><span>5.00%</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <label for="calcTenure" class="text-xs font-medium text-charcoal" data-i18n="calc_tenure">贷款年限 (Loan Tenure)</label>
+                <span id="tenureDisplay" class="font-serif text-xl font-semibold text-obsidian">35 年</span>
+              </div>
+              <input id="calcTenure" type="range" min="10" max="35" step="5" value="35" oninput="updateCalculator()" class="w-full cursor-pointer" />
+              <div class="flex justify-between text-[10px] text-charcoal mt-1">
+                <span>10 Yrs</span><span>25 Yrs</span><span>35 Yrs</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8 p-5 rounded-2xl bg-alabaster border hairline space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+              <div>
+                <div class="text-[11px] uppercase tracking-wider text-charcoal" data-i18n="calc_monthly_label">预计每月供期</div>
+                <div class="flex items-baseline gap-1 mt-1">
+                  <span class="text-xs font-medium text-charcoal">RM</span>
+                  <span id="monthlyResult" class="font-serif text-3xl font-semibold text-obsidian">2,926</span>
+                  <span class="text-xs text-charcoal" data-i18n="calc_per_mo">/ 月</span>
+                </div>
+              </div>
+              <div class="sm:border-l hairline sm:pl-4">
+                <div class="text-[11px] uppercase tracking-wider text-charcoal" data-i18n="calc_loan_label">贷款总额</div>
+                <div id="loanAmtResult" class="text-sm font-semibold text-obsidian mt-1">RM 675,000</div>
+                <div class="text-[11px] text-charcoal mt-0.5"><span data-i18n="calc_down_amt_label">头期金额:</span> <span id="downAmtResult">RM 75,000</span></div>
+              </div>
+              <div class="sm:border-l hairline sm:pl-4">
+                <div class="text-[11px] uppercase tracking-wider text-bronzeDark font-semibold" data-i18n="calc_dsr_label">建议净月薪 (60% DSR)</div>
+                <div id="dsr60Result" class="font-serif text-2xl font-semibold text-bronzeDark mt-0.5">RM 4,877</div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t hairline flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p class="text-[11px] text-charcoal" data-i18n="calc_note">* 试算仅供参考，实际批核以各银行 DSR 政策及个人信贷记录为准。</p>
+              <button type="button" onclick="sendCalcToWhatsApp()"
+                class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-obsidian hover:bg-obsidianSoft text-white text-xs font-medium tracking-wider transition-colors flex items-center justify-center gap-2 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-waGreen"></span>
+                <span data-i18n="calc_send_wa">将试算结果发给 Jing Yi</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 7. PENANG MARKET INSIGHTS (LOCKABLE) ==================== -->
+  <section id="insights" data-cms-box="sec-insights" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+    <div class="mb-8">
+      <div class="text-[11px] font-semibold uppercase tracking-[0.2em] text-bronzeDark">MARKET INTELLIGENCE</div>
+      <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-obsidian mt-1" data-i18n="ins_title">槟城置业深度洞察</h2>
+    </div>
+    <div id="insightsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+  </section>
+
+  <!-- ==================== 8. FOOTER (NO VISIBLE ADMIN BUTTON) ==================== -->
+  <footer data-cms-box="sec-footer" class="bg-obsidian text-white/80 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+      <div>
+        <div class="font-serif text-xl font-semibold tracking-[0.15em] text-white">PENANG PRIME</div>
+        <p class="text-xs text-white/60 mt-2 max-w-md leading-relaxed" data-i18n="footer_desc">
+          专注槟城岛内与威省精选新盘资讯整理与置业咨询。所有资料均以正式买卖合约（SPA）与发展商最新公告为准。
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 text-xs">
+        <a href="https://wa.me/601138869999" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white transition-colors">
+          <span class="w-2 h-2 rounded-full bg-waGreen"></span>
+          <span>Jing Yi · +60 11-3886 9999</span>
+        </a>
+        <a href="https://www.instagram.com/jingyiii1016" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-white/90 hover:text-bronzeLight transition-colors">
+          <span>Instagram · @jingyiii1016</span>
+        </a>
+        <a href="https://www.tiktok.com/@jingyiii1016" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-white/90 hover:text-bronzeLight transition-colors">
+          <span>TikTok · @jingyiii1016</span>
+        </a>
+      </div>
+    </div>
+    <div class="border-t border-white/10 py-4 px-4 sm:px-6 lg:px-8 text-center text-[11px] text-white/45">
+      © 2026 PENANG PRIME · Curated by Jing Yi (@jingyiii1016). All rights reserved.
+    </div>
+  </footer>
+  </div>
+
+  <!-- ==================== 9. FLOATING CTA (LOCKED) OR COMPARE BAR (UNLOCKED) ==================== -->
+  <button id="floatingUnlockCta" type="button" onclick="openRegisterModal()"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 px-5 py-3 rounded-full bg-obsidian hover:bg-obsidianSoft text-white border border-bronze/60 shadow-2xl text-xs font-semibold tracking-wider flex items-center gap-2 transition-transform hover:scale-105 whitespace-nowrap">
+    <span>🔒</span>
+    <span data-i18n="floating_unlock">VIP 注册解锁全部 11 盘完整资料</span>
+  </button>
+
+  <div id="compareBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-2xl bg-obsidian text-white rounded-2xl shadow-2xl border border-white/15 px-4 py-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <span id="compareBarCount" class="w-7 h-7 rounded-full bg-bronze text-obsidian font-bold text-xs flex items-center justify-center shrink-0">0</span>
+      <div class="min-w-0">
+        <div class="text-xs font-semibold truncate" data-i18n="cmp_bar_title">已选择对比楼盘 (最多 4 个)</div>
+        <div id="compareBarNames" class="text-[11px] text-white/65 truncate"></div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button type="button" onclick="clearCompare()" class="px-3 py-1.5 rounded-lg text-[11px] text-white/70 hover:text-white transition-colors" data-i18n="cmp_clear">清空</button>
+      <button type="button" onclick="openCompareModal()" class="px-4 py-2 rounded-xl bg-bronze hover:bg-bronzeLight text-obsidian text-xs font-semibold transition-colors" data-i18n="cmp_open">立即对比</button>
+    </div>
+  </div>
+
+  <!-- Floating WhatsApp -->
+  <button type="button" onclick="openGeneralWhatsApp()" aria-label="WhatsApp Jing Yi"
+    class="fixed bottom-5 right-5 z-30 p-3.5 rounded-full bg-obsidian hover:bg-obsidianSoft text-white shadow-xl border border-bronze/40 flex items-center justify-center transition-transform hover:scale-105">
+    <svg class="w-6 h-6 text-waGreen" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.95L0 24l6.33-1.66a11.88 11.88 0 005.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.8h-.01a9.9 9.9 0 01-5.04-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.88 9.88 0 01-1.51-5.26c0-5.46 4.44-9.9 9.92-9.9 2.65 0 5.14 1.03 7.01 2.91a9.83 9.83 0 012.9 7c0 5.46-4.45 9.89-9.91 9.89zm5.43-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+    </svg>
+  </button>
+
+  <!-- ==================== 10. VIP REGISTRATION MODAL (WITH 5-TAP SECRET ADMIN ENTRY) ==================== -->
+  <div id="registerModal" class="hidden fixed inset-0 z-50 bg-obsidian/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border hairline overflow-hidden">
+      <!-- Dark Editorial Header (Tap "VIP ACCESS" 5 times for Admin) -->
+      <div class="bg-obsidian text-white px-6 py-5 flex items-start justify-between gap-4">
+        <div>
+          <div class="text-[10px] font-semibold uppercase tracking-[0.22em] text-bronzeLight select-none">
+            <span onclick="handleVipAccessTap()" class="cursor-default">VIP ACCESS</span> · PENANG PRIME
+          </div>
+          <h3 class="font-serif text-xl sm:text-2xl font-semibold mt-1" data-i18n="reg_title">注册免费解锁全部 11 盘完整资料</h3>
+          <p class="text-xs text-white/70 mt-1 leading-relaxed" data-i18n="reg_sub">填妥以下资料，立即查看所有楼盘参考价、户型配置、对比矩阵与 60% DSR 房贷试算。</p>
+        </div>
+        <button type="button" onclick="closeRegisterModal()" aria-label="Close"
+          class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 hover:text-white font-bold text-xs shrink-0">✕</button>
+      </div>
+
+      <!-- Registration Form -->
+      <form id="registerForm" onsubmit="handleRegistrationSubmit(event)" class="p-6 sm:p-7 space-y-4">
+        <!-- 1. Name -->
+        <div>
+          <label for="regName" class="block text-xs font-semibold text-obsidian mb-1.5" data-i18n="reg_name_lbl">名字 Full Name *</label>
+          <input id="regName" type="text" required placeholder="例如: Alex Tan"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster border hairline text-sm text-obsidian focus:outline-none focus:border-bronze" />
+        </div>
+
+        <!-- 2. Identity (Buyer / Agent) -->
+        <div>
+          <label class="block text-xs font-semibold text-obsidian mb-1.5" data-i18n="reg_role_lbl">身份 Identity *</label>
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-alabaster border hairline">
+            <button type="button" id="roleBuyerBtn" onclick="selectRegRole('Buyer')"
+              class="py-2 rounded-lg text-xs font-semibold bg-obsidian text-white transition-all" data-i18n="reg_role_buyer">买家 Buyer</button>
+            <button type="button" id="roleAgentBtn" onclick="selectRegRole('Agent')"
+              class="py-2 rounded-lg text-xs font-medium text-charcoal hover:text-obsidian transition-all" data-i18n="reg_role_agent">房产中介 Agent</button>
+          </div>
+        </div>
+
+        <!-- 3 & 4. Phone & Email -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="regPhone" class="block text-xs font-semibold text-obsidian mb-1.5" data-i18n="reg_phone_lbl">电话号码 Phone *</label>
+            <input id="regPhone" type="tel" required placeholder="012-345 6789"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster border hairline text-sm text-obsidian focus:outline-none focus:border-bronze" />
+          </div>
+          <div>
+            <label for="regEmail" class="block text-xs font-semibold text-obsidian mb-1.5" data-i18n="reg_email_lbl">电邮地址 Email *</label>
+            <input id="regEmail" type="email" required placeholder="name@email.com"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster border hairline text-sm text-obsidian focus:outline-none focus:border-bronze" />
+          </div>
+        </div>
+
+        <!-- 5. Purpose (Own Stay / Investment) -->
+        <div>
+          <label class="block text-xs font-semibold text-obsidian mb-1.5" data-i18n="reg_purpose_lbl">置业目的 Purpose *</label>
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-alabaster border hairline">
+            <button type="button" id="purposeOwnBtn" onclick="selectRegPurpose('Own Stay')"
+              class="py-2 rounded-lg text-xs font-semibold bg-obsidian text-white transition-all" data-i18n="reg_purpose_own">自住 Own Stay</button>
+            <button type="button" id="purposeInvBtn" onclick="selectRegPurpose('Investment')"
+              class="py-2 rounded-lg text-xs font-medium text-charcoal hover:text-obsidian transition-all" data-i18n="reg_purpose_inv">投资 Investment</button>
+          </div>
+        </div>
+
+        <!-- 6. Budget Range -->
+        <div>
+          <label for="regBudget" class="block text-xs font-semibold text-obsidian mb-1.5" data-i18n="reg_budget_lbl">预算范围 Budget Range *</label>
+          <select id="regBudget" required
+            class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster border hairline text-sm text-obsidian focus:outline-none focus:border-bronze">
+            <option value="< RM 500k">&lt; RM 500k</option>
+            <option value="RM 500k – RM 800k" selected>RM 500k – RM 800k</option>
+            <option value="RM 800k – RM 1.2M">RM 800k – RM 1.2M</option>
+            <option value="RM 1.2M – RM 1.8M">RM 1.2M – RM 1.8M</option>
+            <option value="RM 1.8M+">RM 1.8M+</option>
+          </select>
+        </div>
+
+        <button id="regSubmitBtn" type="submit"
+          class="w-full py-3.5 rounded-xl bg-obsidian hover:bg-obsidianSoft text-white text-xs sm:text-sm font-semibold tracking-wider transition-colors shadow-md mt-2" data-i18n="reg_submit">
+          立即解锁全部 11 盘完整资料
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 11. PROJECT DETAIL MODAL ==================== -->
+  <div id="projectModal" class="hidden fixed inset-0 z-50 bg-obsidian/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border hairline">
+      <div id="projectModalContent"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 12. COMPARE MATRIX MODAL ==================== -->
+  <div id="compareModal" class="hidden fixed inset-0 z-50 bg-obsidian/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-3xl max-w-6xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border hairline p-5 sm:p-8">
+      <div class="flex items-center justify-between gap-4 pb-4 border-b hairline">
+        <div>
+          <div class="text-[10px] font-semibold uppercase tracking-[0.2em] text-bronzeDark">SIDE-BY-SIDE COMPARISON</div>
+          <h3 class="font-serif text-xl sm:text-2xl font-semibold text-obsidian mt-0.5" data-i18n="cmp_modal_title">多盘核心参数对比矩阵</h3>
+        </div>
+        <button type="button" onclick="closeCompareModal()" class="w-9 h-9 rounded-full bg-alabaster hover:bg-stoneBg flex items-center justify-center text-obsidian font-bold">✕</button>
+      </div>
+      <div id="compareModalBody" class="mt-6 overflow-x-auto"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 13. INSIGHT ARTICLE MODAL ==================== -->
+  <div id="insightModal" class="hidden fixed inset-0 z-50 bg-obsidian/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto shadow-2xl border hairline p-6 sm:p-8">
+      <div id="insightModalContent"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 14. ADMIN PIN MODAL ==================== -->
+  <div id="adminPinModal" class="hidden fixed inset-0 z-50 bg-obsidian/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-2xl border hairline text-center relative">
+      <button type="button" onclick="closeAdminPinModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-alabaster hover:bg-stoneBg flex items-center justify-center text-xs font-bold">✕</button>
+      <div class="text-[10px] font-semibold uppercase tracking-[0.2em] text-bronzeDark">ADMIN ACCESS</div>
+      <h3 id="adminPinTitle" class="font-serif text-2xl font-semibold text-obsidian mt-1">管理员登录</h3>
+      <p id="adminPinDesc" class="text-xs text-charcoal mt-1">请输入 4 位管理员 PIN 码查看客户留资后台</p>
+      <form onsubmit="verifyAdminPin(event)" class="mt-5 space-y-3">
+        <input id="adminPinInput" type="password" maxlength="4" inputmode="numeric" placeholder="••••"
+          class="w-full text-center tracking-[0.5em] text-xl font-semibold px-4 py-3 rounded-xl bg-alabaster border hairline focus:outline-none focus:border-bronze" />
+        <p id="adminPinError" class="hidden text-xs text-red-600 font-medium">PIN 码错误，请重试</p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-obsidian hover:bg-obsidianSoft text-white text-xs font-semibold tracking-wider">进入后台</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 15. ADMIN LEADS DASHBOARD MODAL ==================== -->
+  <div id="adminDashboardModal" class="hidden fixed inset-0 z-50 bg-obsidian/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-3xl max-w-6xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border hairline p-5 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b hairline">
+        <div>
+          <div class="text-[10px] font-semibold uppercase tracking-[0.2em] text-bronzeDark">JING YI · CRM LEADS</div>
+          <h3 class="font-serif text-2xl font-semibold text-obsidian mt-0.5">VIP 访客留资管理后台</h3>
+          <div class="flex flex-wrap items-center gap-2 mt-2">
+            <span id="firebaseStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-alabaster border hairline text-[10px] font-medium text-charcoal">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Firebase: 检测中...
+            </span>
+            <span id="sheetStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-alabaster border hairline text-[10px] font-medium text-charcoal">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Google Sheets: 待填入链接
+            </span>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="copyAppsScriptCode()" class="px-3.5 py-2 rounded-xl bg-bronze/15 hover:bg-bronze/25 border border-bronze/40 text-bronzeDark text-xs font-semibold transition-colors">
+            复制 Google 表格同步脚本
+          </button>
+          <button type="button" onclick="exportLeadsCSV()" class="px-3.5 py-2 rounded-xl bg-obsidian text-white text-xs font-medium hover:bg-obsidianSoft">
+            导出表格 (CSV)
+          </button>
+          <button type="button" onclick="resetVisitorLockForTest()" class="px-3.5 py-2 rounded-xl bg-alabaster border hairline text-obsidian text-xs font-medium hover:border-bronze">
+            重置锁定测试
+          </button>
+          <button type="button" onclick="closeAdminDashboard()" class="w-9 h-9 rounded-full bg-alabaster hover:bg-stoneBg flex items-center justify-center font-bold">✕</button>
+        </div>
+      </div>
+
+      <!-- Counters -->
+      <div class="grid grid-cols-3 gap-3 my-5">
+        <div class="p-4 rounded-2xl bg-alabaster border hairline">
+          <div class="text-[11px] text-charcoal">总留资人数 (Total)</div>
+          <div id="adminTotalCount" class="font-serif text-2xl sm:text-3xl font-semibold text-obsidian mt-1">0</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-alabaster border hairline">
+          <div class="text-[11px] text-charcoal">买家 (Buyers)</div>
+          <div id="adminBuyerCount" class="font-serif text-2xl sm:text-3xl font-semibold text-bronzeDark mt-1">0</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-alabaster border hairline">
+          <div class="text-[11px] text-charcoal">中介 (Agents)</div>
+          <div id="adminAgentCount" class="font-serif text-2xl sm:text-3xl font-semibold text-obsidian mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- YouTube / Ad Tracking Link Generator -->
+      <div class="p-4 sm:p-5 rounded-2xl bg-alabaster border hairline mb-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-semibold uppercase tracking-[0.18em] text-bronzeDark">CLEAN LINK GENERATOR</div>
+            <h4 class="text-sm font-semibold text-obsidian mt-0.5">自然短追踪链接生成器（无乱码）</h4>
+          </div>
+          <span class="text-[11px] text-charcoal">生成如 <code class="px-1.5 py-0.5 rounded bg-white border hairline text-obsidian">/#yt-waterfront</code> 的清爽网址，客户更放心点击</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <input id="trkBaseUrl" type="url" oninput="updateTrackingPreview()" placeholder="网站网址 (例如 https://penangprime.netlify.app)"
+            class="sm:col-span-5 px-3 py-2 rounded-xl bg-white border hairline text-xs text-obsidian focus:outline-none focus:border-bronze" />
+          <select id="trkPlatform" onchange="updateTrackingPreview()"
+            class="sm:col-span-3 px-3 py-2 rounded-xl bg-white border hairline text-xs font-medium text-obsidian focus:outline-none focus:border-bronze">
+            <option value="yt">YouTube (yt-)</option>
+            <option value="ig">Instagram (ig-)</option>
+            <option value="tt">TikTok (tt-)</option>
+            <option value="fb">Facebook (fb-)</option>
+            <option value="xhs">小红书 (xhs-)</option>
+          </select>
+          <input id="trkVideoName" type="text" oninput="updateTrackingPreview()" placeholder="简短英文/数字 (如 waterfront 或 ep01)"
+            class="sm:col-span-4 px-3 py-2 rounded-xl bg-white border hairline text-xs text-obsidian focus:outline-none focus:border-bronze" />
+        </div>
+        <!-- Quick clean slug chips -->
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <span class="text-charcoal mr-1">快捷后缀：</span>
+          <button type="button" onclick="pickTrackingSlug('ep01')" class="px-2.5 py-1 rounded-full bg-white border hairline hover:border-bronze text-obsidian transition-colors">ep01</button>
+          <button type="button" onclick="pickTrackingSlug('ep02')" class="px-2.5 py-1 rounded-full bg-white border hairline hover:border-bronze text-obsidian transition-colors">ep02</button>
+          <button type="button" onclick="pickTrackingSlug('waterfront')" class="px-2.5 py-1 rounded-full bg-white border hairline hover:border-bronze text-obsidian transition-colors">waterfront</button>
+          <button type="button" onclick="pickTrackingSlug('gurney')" class="px-2.5 py-1 rounded-full bg-white border hairline hover:border-bronze text-obsidian transition-colors">gurney</button>
+          <button type="button" onclick="pickTrackingSlug('keeperz')" class="px-2.5 py-1 rounded-full bg-white border hairline hover:border-bronze text-obsidian transition-colors">keeperz</button>
+          <button type="button" onclick="pickTrackingSlug('andaman')" class="px-2.5 py-1 rounded-full bg-white border hairline hover:border-bronze text-obsidian transition-colors">andaman</button>
+          <span id="trkChineseHint" class="hidden text-amber-700 font-medium ml-1">提示：用英文/数字可避免网址出现 %E 乱码</span>
+        </div>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <input id="trkGeneratedUrl" type="text" readonly
+            class="flex-1 px-3 py-2 rounded-xl bg-white/80 border hairline text-xs font-mono text-obsidian select-all focus:outline-none" />
+          <button type="button" onclick="copyTrackingLink()"
+            class="px-4 py-2 rounded-xl bg-obsidian hover:bg-obsidianSoft text-white text-xs font-semibold tracking-wider transition-colors shrink-0">
+            复制清爽链接
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div id="adminFilterTabs" class="flex flex-wrap items-center gap-2 mb-4"></div>
+
+      <!-- Leads Table -->
+      <div class="overflow-x-auto border hairline rounded-2xl">
+        <table class="w-full text-left border-collapse min-w-[880px] text-xs">
+          <thead class="bg-alabaster border-b hairline text-charcoal">
+            <tr>
+              <th class="py-3 px-4 font-semibold">时间 Date/Time</th>
+              <th class="py-3 px-4 font-semibold">名字 Name</th>
+              <th class="py-3 px-4 font-semibold">身份 Role</th>
+              <th class="py-3 px-4 font-semibold">电话 Phone (WhatsApp)</th>
+              <th class="py-3 px-4 font-semibold">电邮 Email</th>
+              <th class="py-3 px-4 font-semibold">目的 Purpose</th>
+              <th class="py-3 px-4 font-semibold">预算 Budget</th>
+              <th class="py-3 px-4 font-semibold">来源 / 视频 Source</th>
+            </tr>
+          </thead>
+          <tbody id="adminLeadsTableBody" class="divide-y hairline"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 16. TOAST ==================== -->
+  <div id="toastBox" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-obsidian text-white text-xs font-medium shadow-xl border border-bronze/40"></div>
+
+  <!-- ==================== APPLICATION SCRIPT (FIREBASE + UI) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. CONFIGURATION & STATE
+    // =========================================================================
+    const WHATSAPP_NUMBER = '601138869999';
+    const SOCIAL_HANDLE = '@jingyiii1016';
+    const ADMIN_PIN = '1016';
+    const LOCAL_PROFILE_KEY = 'penang_prime_vip_profile_v2';
+    const LOCAL_LEADS_KEY = 'penang_prime_local_leads_v2';
+    const LOCAL_ATTR_KEY = 'penang_prime_attribution_v1';
+
+    // [通道 1] 外部部署（如 Netlify）时，将你的 Firebase Web Config 对象替换下方 null 即可生效
+    const CUSTOM_FIREBASE_CONFIG = null;
+
+    // [通道 2] Google Sheets 自动同步：在 Google 表格部署 Apps Script Web App 后，将生成的 /exec 网址贴在下方引号内
+    const GOOGLE_SHEET_WEBHOOK_URL = '';
+
+    let currentLang = 'zh';
+    let activeRegion = 'all';
+    let activePurpose = 'all';
+    let activeTenure = 'all';
+    let activeSort = 'featured';
+    let searchQuery = '';
+    let viewMode = 'grid';
+    let compareList = [];
+
+    let regRole = 'Buyer';
+    let regPurpose = 'Own Stay';
+    let isUnlocked = false;
+    let visitorProfile = null;
+    let leadsData = [];
+    let adminFilter = 'all';
+    let trafficAttribution = { source: 'Direct', video: '-' };
+
+    const PLATFORM_PREFIX_MAP = {
+      yt: 'YouTube',
+      youtube: 'YouTube',
+      ig: 'Instagram',
+      instagram: 'Instagram',
+      tt: 'TikTok',
+      tiktok: 'TikTok',
+      fb: 'Facebook',
+      facebook: 'Facebook',
+      xhs: 'Xiaohongshu',
+      xiaohongshu: 'Xiaohongshu'
+    };
+
+    // 捕获网址中的视频 / 广告追踪参数 (支持清爽短链接 /#yt-waterfront、/?ref=yt-01 及标准 UTM 参数)
+    function captureTrafficAttribution() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const rawHash = (window.location.hash || '').replace(/^#/, '').trim();
+        const sectionAnchors = ['properties', 'calculator', 'insights', 'top'];
+
+        const urlSource = params.get('source') || params.get('src') || params.get('utm_source');
+        const urlVideo = params.get('video') || params.get('ad') || params.get('v') || params.get('utm_content') || params.get('utm_campaign');
+        const urlRef = params.get('ref');
+
+        let captured = false;
+
+        if (rawHash && !sectionAnchors.includes(rawHash.toLowerCase())) {
+          const decodedHash = decodeURIComponent(rawHash);
+          const dashIdx = decodedHash.indexOf('-');
+          if (dashIdx > 0) {
+            const prefix = decodedHash.slice(0, dashIdx).toLowerCase();
+            const rest = decodedHash.slice(dashIdx + 1).trim();
+            if (PLATFORM_PREFIX_MAP[prefix]) {
+              trafficAttribution = { source: PLATFORM_PREFIX_MAP[prefix], video: rest || '-' };
+            } else {
+              trafficAttribution = { source: 'Campaign', video: decodedHash };
+            }
+          } else {
+            trafficAttribution = { source: PLATFORM_PREFIX_MAP[decodedHash.toLowerCase()] || 'Campaign', video: decodedHash };
+          }
+          captured = true;
+        } else if (urlRef) {
+          const dashIdx = urlRef.indexOf('-');
+          const prefix = dashIdx > 0 ? urlRef.slice(0, dashIdx).toLowerCase() : '';
+          trafficAttribution = PLATFORM_PREFIX_MAP[prefix]
+            ? { source: PLATFORM_PREFIX_MAP[prefix], video: urlRef.slice(dashIdx + 1) || '-' }
+            : { source: 'Referral', video: urlRef.trim() };
+          captured = true;
+        } else if (urlSource || urlVideo) {
+          trafficAttribution = {
+            source: (urlSource || 'Campaign').trim(),
+            video: (urlVideo || '-').trim()
+          };
+          captured = true;
+        }
+
+        if (captured) {
+          localStorage.setItem(LOCAL_ATTR_KEY, JSON.stringify(trafficAttribution));
+          // 静默记录后清空地址栏追踪后缀，让客户看到的网址更干净安心
+          try {
+            window.history.replaceState(null, '', window.location.pathname);
+          } catch (_) {}
+        } else {
+          const savedAttr = localStorage.getItem(LOCAL_ATTR_KEY);
+          if (savedAttr) {
+            trafficAttribution = JSON.parse(savedAttr);
+          } else if (document.referrer) {
+            try {
+              const refHost = new URL(document.referrer).hostname.replace(/^www\./, '');
+              trafficAttribution = { source: refHost || 'Direct', video: '-' };
+            } catch (_) {}
+          }
+        }
+      } catch (e) {
+        console.warn('Attribution parse warning:', e);
+      }
+    }
+    captureTrafficAttribution();
+
+    // Firebase instances (graceful fallback to localStorage if unavailable)
+    let db = null;
+    let leadsColRef = null;
+    let isFirebaseConnected = false;
+
+    // Load saved local visitor profile & local leads immediately
+    try {
+      const savedProfile = localStorage.getItem(LOCAL_PROFILE_KEY);
+      if (savedProfile) {
+        visitorProfile = JSON.parse(savedProfile);
+        isUnlocked = true;
+      }
+      const savedLeads = localStorage.getItem(LOCAL_LEADS_KEY);
+      if (savedLeads) {
+        leadsData = JSON.parse(savedLeads);
+      }
+    } catch (e) {
+      console.warn('Local storage unavailable:', e);
+    }
+
+    async function initFirebase() {
+      try {
+        const firebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
+          ? JSON.parse(__firebase_config)
+          : CUSTOM_FIREBASE_CONFIG;
+        if (!firebaseConfig) return;
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'penang-prime-default';
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        leadsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'property_leads');
+        isFirebaseConnected = true;
+        onSnapshot(leadsColRef, (snapshot) => {
+          const remoteLeads = [];
+          snapshot.forEach((doc) => {
+            remoteLeads.push({ id: doc.id, ...doc.data() });
+          });
+          remoteLeads.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+          leadsData = remoteLeads;
+          try {
+            localStorage.setItem(LOCAL_LEADS_KEY, JSON.stringify(leadsData));
+          } catch (_) {}
+          if (!document.getElementById('adminDashboardModal').classList.contains('hidden')) {
+            renderAdminDashboard();
+          }
+        }, (err) => {
+          console.warn('Firestore snapshot error:', err);
+        });
+      } catch (err) {
+        console.warn('Firebase init fallback to local mode:', err);
+      }
+    }
+
+    // 同步单条留资记录到 Google Sheets（通过 Apps Script Web App）
+    async function syncLeadToGoogleSheet(record) {
+      if (!GOOGLE_SHEET_WEBHOOK_URL) return false;
+      try {
+        await fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            dateTime: new Date(record.timestamp).toLocaleString('zh-MY', { hour12: false }),
+            name: record.name,
+            role: record.role,
+            phone: record.phone,
+            email: record.email,
+            purpose: record.purpose,
+            budget: record.budget,
+            source: record.source || 'Direct',
+            video: record.video || '-',
+            language: record.language
+          })
+        });
+        return true;
+      } catch (err) {
+        console.warn('Google Sheets sync failed:', err);
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // 2. TRANSLATIONS (FULL CHINESE / ENGLISH)
+    // =========================================================================
+    const i18n = {
+      zh: {
+        brand_sub: '槟城臻选新盘情报',
+        nav_properties: '精选楼盘',
+        nav_compare: '对比矩阵',
+        nav_calculator: '房贷试算',
+        nav_insights: '置业洞察',
+        nav_register: 'VIP 注册解锁',
+        nav_wa: 'WhatsApp',
+        btn_match_profile: '按我的预算与需求筛选',
+        hero_eyebrow: '槟城严选新盘数据库 · 2026 VIP 专享版',
+        hero_title: '甄选槟城核心地段，<br class="hidden sm:inline" />一眼洞悉全岛新盘价值。',
+        hero_sub: '汇聚槟城海滨走廊、乔治市、安达曼岛、丹绒道光、武吉甘密、峇六拜与威省共 11 个精选新盘。完成 VIP 访客登记，即可免费解锁全部参考价目、户型配置、多盘对比矩阵及 60% DSR 房贷试算。',
+        hero_cta_unlock: 'VIP 注册解锁全部 11 盘资料',
+        hero_cta_browse: '预览全部 11 个楼盘',
+        stat_1_title: '全部精选新盘',
+        stat_1_sub: '点击查看完整目录 →',
+        stat_2_title: '槟城海滨与牛汝莪',
+        stat_2_sub: '海滨走廊 · 武吉甘密 →',
+        stat_3_title: '乔治市与安达曼岛',
+        stat_3_sub: '新关仔角 · 百万富翁街 →',
+        stat_4_title: '丹绒道光 / 峇六拜 / 威省',
+        stat_4_sub: '峇都加湾 · 大山脚 · 过山 →',
+        advisor_role: '槟城房产置业顾问',
+        advisor_desc: '专注槟城精选新盘 · 透明数据对比 · 免费协助贷款评估与预约看房',
+        advisor_wa_btn: '一对一咨询',
+        dir_eyebrow: 'CURATED PORTFOLIO',
+        dir_title: '槟城精选新盘目录',
+        btn_reset: '重置筛选',
+        view_card: '画册',
+        view_list: '列表',
+        filter_region: '区域板块',
+        filter_purpose: '置业用途',
+        search_ph: '搜索楼盘名称、区域、户型或地标...',
+        calc_title: '马来西亚房贷与 60% DSR 试算器',
+        calc_sub: '调节房价、头期、利率与供期，即时掌握每月供款与银行 60% DSR 稳健参考月收入。',
+        lock_calc_title: '注册解锁 60% DSR 房贷试算器',
+        lock_calc_sub: '完成 30 秒 VIP 登记，立即使用实时月供试算并将结果一键发送给顾问评估。',
+        btn_register_unlock: '🔒 注册解锁完整资料',
+        calc_price: '房产价格 (Property Price)',
+        calc_down: '头期比例 (Downpayment %)',
+        calc_rate: '贷款利率 (Interest Rate %)',
+        calc_tenure: '贷款年限 (Loan Tenure)',
+        calc_monthly_label: '预计每月供期',
+        calc_per_mo: '/ 月',
+        calc_loan_label: '贷款总额',
+        calc_down_amt_label: '头期金额:',
+        calc_dsr_label: '建议净月薪 (60% DSR)',
+        calc_note: '* 试算仅供参考，实际批核以各银行 DSR 政策及个人信贷记录为准。',
+        calc_send_wa: '将试算结果发给 Jing Yi',
+        ins_title: '槟城置业深度洞察',
+        footer_desc: '专注槟城岛内与威省精选新盘资讯整理与置业咨询。所有资料均以正式买卖合约（SPA）与发展商最新公告为准。',
+        floating_unlock: 'VIP 注册解锁全部 11 盘完整资料',
+        cmp_bar_title: '已选择对比楼盘 (最多 4 个)',
+        cmp_clear: '清空',
+        cmp_open: '立即对比',
+        cmp_modal_title: '多盘核心参数对比矩阵',
+        reg_title: '注册免费解锁全部 11 盘完整资料',
+        reg_sub: '填妥以下资料，立即查看所有楼盘参考价、户型配置、对比矩阵与 60% DSR 房贷试算。',
+        reg_name_lbl: '名字 Full Name *',
+        reg_role_lbl: '身份 Identity *',
+        reg_role_buyer: '买家 Buyer',
+        reg_role_agent: '房产中介 Agent',
+        reg_phone_lbl: '电话号码 Phone *',
+        reg_email_lbl: '电邮地址 Email *',
+        reg_purpose_lbl: '置业目的 Purpose *',
+        reg_purpose_own: '自住 Own Stay',
+        reg_purpose_inv: '投资 Investment',
+        reg_budget_lbl: '预算范围 Budget Range *',
+        reg_submit: '立即解锁全部 11 盘完整资料',
+        years_unit: '年',
+        toast_copied: '已复制社媒账号 @jingyiii1016',
+        toast_unlocked: '注册成功！已为您解锁全部 11 盘完整资料',
+        toast_compare_max: '最多可同时对比 4 个楼盘',
+        toast_compare_need: '请至少选择 2 个楼盘进行对比',
+        toast_profile_matched: '已按您的登记偏好为您筛选匹配楼盘',
+        lbl_price: '参考价',
+        lbl_size: '面积',
+        lbl_rooms: '房型',
+        lbl_done: '预计竣工',
+        lbl_maint: '管理费',
+        lbl_locked_badge: '🔒 注册解锁详情',
+        lbl_locked_price: '🔒 注册查看参考价',
+        btn_details: '查看详情',
+        btn_compare: '+ 对比',
+        btn_compared: '✓ 已选',
+        btn_wa_enquire: 'WhatsApp 咨询',
+        btn_vr: '360° 实景 / 航拍视图',
+        btn_read_more: '阅读全文 →',
+        btn_unlock_read: '🔒 注册解锁阅读',
+        empty_results: '未找到符合当前筛选条件的楼盘，请尝试调整筛选条件。',
+      },
+      en: {
+        brand_sub: 'Penang Curated Property Intelligence',
+        nav_properties: 'Portfolio',
+        nav_compare: 'Compare',
+        nav_calculator: 'Mortgage',
+        nav_insights: 'Insights',
+        nav_register: 'VIP Register',
+        nav_wa: 'WhatsApp',
+        btn_match_profile: 'Filter by My Profile',
+        hero_eyebrow: 'PENANG CURATED LAUNCHES · 2026 VIP EDITION',
+        hero_title: 'Curated Penang Addresses,<br class="hidden sm:inline" />Structured for Clarity.',
+        hero_sub: 'Explore 11 vetted new launches across Penang Waterfront, George Town, Andaman Island, Tanjung Tokong, Bukit Gambier, Bayan Lepas & Batu Kawan. Register once to unlock reference prices, layouts, side-by-side comparison & 60% DSR mortgage tools.',
+        hero_cta_unlock: 'Register to Unlock All 11 Projects',
+        hero_cta_browse: 'Preview All 11 Launches',
+        stat_1_title: 'All Curated Projects',
+        stat_1_sub: 'View full directory →',
+        stat_2_title: 'Waterfront & Gelugor',
+        stat_2_sub: 'The Light · Bukit Gambier →',
+        stat_3_title: 'George Town & Andaman',
+        stat_3_sub: 'Gurney · Millionaire Row →',
+        stat_4_title: 'Tg Tokong / Bayan Lepas / Mainland',
+        stat_4_sub: 'Batu Kawan · Alma · Airport →',
+        advisor_role: 'Penang Property Consultant',
+        advisor_desc: 'Curated Penang new launches · Transparent comparison · Complimentary loan & viewing assistance',
+        advisor_wa_btn: '1-on-1 Advisory',
+        dir_eyebrow: 'CURATED PORTFOLIO',
+        dir_title: 'Penang New Launch Directory',
+        btn_reset: 'Reset Filters',
+        view_card: 'Gallery',
+        view_list: 'List',
+        filter_region: 'Area',
+        filter_purpose: 'Purpose',
+        search_ph: 'Search project name, area, layout or landmark...',
+        calc_title: 'Malaysia Mortgage & 60% DSR Calculator',
+        calc_sub: 'Adjust price, downpayment, rate & tenure to estimate monthly repayment and 60% DSR net income guide.',
+        lock_calc_title: 'Register to Unlock 60% DSR Calculator',
+        lock_calc_sub: 'Complete a 30-second VIP registration to unlock live mortgage estimates and WhatsApp consultation.',
+        btn_register_unlock: '🔒 Register to Unlock Full Access',
+        calc_price: 'Property Price',
+        calc_down: 'Downpayment (%)',
+        calc_rate: 'Interest Rate (%)',
+        calc_tenure: 'Loan Tenure',
+        calc_monthly_label: 'Est. Monthly Instalment',
+        calc_per_mo: '/ mo',
+        calc_loan_label: 'Total Loan Amount',
+        calc_down_amt_label: 'Downpayment:',
+        calc_dsr_label: 'Est. Net Income (60% DSR)',
+        calc_note: '* Indicative calculation only. Final approval depends on bank DSR policy & credit profile.',
+        calc_send_wa: 'Send Calculation to Jing Yi',
+        ins_title: 'Penang Market Insights',
+        footer_desc: 'Curated Penang Island & Mainland new launch intelligence and advisory. All details are subject to the official SPA and latest developer updates.',
+        floating_unlock: 'VIP Register to Unlock All 11 Projects',
+        cmp_bar_title: 'Selected for Comparison (Max 4)',
+        cmp_clear: 'Clear',
+        cmp_open: 'Compare Now',
+        cmp_modal_title: 'Side-by-Side Comparison Matrix',
+        reg_title: 'Register for Full VIP Access',
+        reg_sub: 'Complete your details below to instantly unlock all 11 projects, reference pricing, layouts, comparison matrix & 60% DSR calculator.',
+        reg_name_lbl: 'Full Name *',
+        reg_role_lbl: 'Identity *',
+        reg_role_buyer: 'Buyer',
+        reg_role_agent: 'Agent',
+        reg_phone_lbl: 'Phone Number *',
+        reg_email_lbl: 'Email Address *',
+        reg_purpose_lbl: 'Purpose *',
+        reg_purpose_own: 'Own Stay',
+        reg_purpose_inv: 'Investment',
+        reg_budget_lbl: 'Budget Range *',
+        reg_submit: 'Unlock All 11 Projects Now',
+        years_unit: 'Yrs',
+        toast_copied: 'Copied @jingyiii1016 to clipboard',
+        toast_unlocked: 'Welcome! All 11 Penang projects are now unlocked.',
+        toast_compare_max: 'You can compare up to 4 projects at once',
+        toast_compare_need: 'Select at least 2 projects to compare',
+        toast_profile_matched: 'Filtered projects matching your profile',
+        lbl_price: 'Price',
+        lbl_size: 'Built-up',
+        lbl_rooms: 'Layouts',
+        lbl_done: 'Est. Done',
+        lbl_maint: 'Maint. Fee',
+        lbl_locked_badge: '🔒 Register to Unlock',
+        lbl_locked_price: '🔒 Register for Price',
+        btn_details: 'Full Details',
+        btn_compare: '+ Compare',
+        btn_compared: '✓ Added',
+        btn_wa_enquire: 'WhatsApp',
+        btn_vr: '360° VR / Aerial View',
+        btn_read_more: 'Read Article →',
+        btn_unlock_read: '🔒 Register to Read',
+        empty_results: 'No projects match your current filter. Try resetting filters.',
+      }
+    };
+
+    // =========================================================================
+    // 3. 11 CURATED PENANG PROJECTS (STRICT ADVERTISING COMPLIANCE)
+    // =========================================================================
+    const PROJECTS = [
+      {
+        id: 'keeperz',
+        name: 'Keeperz Suites',
+        region: 'waterfront',
+        statGroup: 'waterfront_gelugor',
+        area: { zh: '槟城海滨走廊 · 牛汝莪', en: 'Penang Waterfront · Gelugor' },
+        titleType: 'commercial',
+        tenure: { zh: '永久地契 · 商业 (HDA)', en: 'Freehold · Commercial (HDA)' },
+        purposes: ['investment', 'shortstay'],
+        priceDisplay: { zh: 'RM 820,100 – RM 1,005,900 (Gross)', en: 'RM 820,100 – RM 1,005,900 (Gross)' },
+        priceSort: 820100,
+        sizeDisplay: '484 – 581 sqft',
+        sizeSort: 484,
+        roomsDisplay: { zh: 'Studio / 双钥匙 Dual-Key', en: 'Studio / Dual-Key' },
+        storeys: { zh: '21 层 · 493 户', en: '21 Storeys · 493 Units' },
+        maintFee: 'RM 0.94 psf (incl. SF)',
+        completionYear: 2029,
+        completionText: { zh: '预计 APDL 后 48 个月', en: 'Est. 48 mos post-APDL' },
+        transitTag: { zh: '近未来槟城海滨 LRT S15', en: 'Near Penang Waterfront LRT S15' },
+        vrUrl: 'https://360vr.my/exsim/lighthauzkeeperz/',
+        coverImg: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1000&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=80'
+        ],
+        summary: {
+          zh: '坐落于槟城海滨走廊前排低楼层精品服务式套房，双栋 21 层共 493 户，配底层双层商铺与 21 楼空中泳池连桥。提供 484 平方尺 Studio 及 581 平方尺双钥匙户型，适合专注海滨旅居资产配置的买家。',
+          en: 'A 21-storey boutique waterfront serviced suite development of 493 units featuring double-storey retail podiums and a Level 21 sky link-bridge pool. Offers 484 sqft Studio and 581 sqft Dual-Key configurations.'
+        },
+        layouts: [
+          { type: 'Type A', size: '484 sqft (45 sqm)', desc: { zh: 'Studio 精品套房布局 · 313 户', en: 'Studio Suite Layout · 313 units' } },
+          { type: 'Type B', size: '581 sqft (54 sqm)', desc: { zh: '双钥匙 Dual-Key 独立双套间 · 180 户', en: 'Dual-Key Independent Suites · 180 units' } }
+        ],
+        highlights: {
+          zh: ['永久地契海滨走廊门牌，直面槟城大桥海景或武吉南玛景致', '21 楼空中无边际泳池、空中健身房与双塔连桥', '支持酒店式托管方案（具体条款请私询顾问）', '仅展示 Gross 原价，完整价目与可售单位请 WhatsApp 获取'],
+          en: ['Freehold waterfront address facing Penang Bridge or Bukit Dumbar', 'Level 21 Sky Infinity Pool, Sky Gym & Twin-Tower Link Bridge', 'Hospitality management option available (enquire for full terms)', 'Gross price displayed only; WhatsApp for unit availability']
+        }
+      },
+      {
+        id: 'lighthauz',
+        name: 'The Lighthauz',
+        region: 'waterfront',
+        statGroup: 'waterfront_gelugor',
+        area: { zh: '槟城海滨走廊 · 牛汝莪', en: 'Penang Waterfront · Gelugor' },
+        titleType: 'commercial',
+        tenure: { zh: '永久地契 · 商业 (HDA)', en: 'Freehold · Commercial (HDA)' },
+        purposes: ['family', 'investment'],
+        priceDisplay: { zh: 'RM 864,500 – RM 1,173,700 (Gross)', en: 'RM 864,500 – RM 1,173,700 (Gross)' },
+        priceSort: 864500,
+        sizeDisplay: '732 – 1,001 sqft',
+        sizeSort: 732,
+        roomsDisplay: { zh: '2 房 2 卫 / 3 房 2 卫', en: '2R2B / 3R2B' },
+        storeys: { zh: '57 层 · 671 户', en: '57 Storeys · 671 Units' },
+        maintFee: 'RM 0.46 psf (incl. SF)',
+        completionYear: 2030,
+        completionText: { zh: '预计 APDL 后 60 个月', en: 'Est. 60 mos post-APDL' },
+        transitTag: { zh: '近未来槟城海滨 LRT S15', en: 'Near Penang Waterfront LRT S15' },
+        vrUrl: 'https://360vr.my/exsim/lighthauzkeeperz/',
+        coverImg: 'https://images.unsplash.com/photo-1515263487990-61b07816b324?auto=format&fit=crop&w=1000&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1515263487990-61b07816b324?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1572120360610-d971b9d7767c?auto=format&fit=crop&w=1000&q=80'
+        ],
+        summary: {
+          zh: '57 层海滨地标高层建筑，以灯塔为建筑灵感，坐拥 56-57 楼云端无边际泳池与空中酒廊。每层约 15 户并配 6+1 部电梯及 2 个独立车位，紧邻槟城第一大桥、PWCC 国际会展中心与未来轻快铁站。',
+          en: 'A 57-storey coastal landmark inspired by a lighthouse, crowned with Level 56–57 Sky Pool & Sky Lounge. Approx. 15 units/floor served by 6+1 lifts with 2 single car parks per unit.'
+        },
+        layouts: [
+          { type: 'Type A', size: '732 sqft (68 sqm)', desc: { zh: '2 房 2 卫 · 2 个独立车位 · 264 户', en: '2R2B · 2 Single Carparks · 264 units' } },
+          { type: 'Type B & C', size: '1,001 sqft (93 sqm)', desc: { zh: '3 房 2 卫 · 2 个独立车位 · 407 户', en: '3R2B · 2 Single Carparks · 407 units' } }
+        ],
+        highlights: {
+          zh: ['57 层高空视野，56-57 楼云端泳池、Sky Lounge 与 9 楼匹克球/羽球场', 'GreenRE 绿色建筑认证，附带电动车充电位与多层级安防', '直通敦林苍祐大道，快速连接乔治市、槟城大桥与国际机场', '仅展示 Gross 原价，完整户型图与可售单位请私询顾问'],
+          en: ['57-storey elevation with Level 56–57 Sky Pool & Level 9 pickleball/badminton court', 'GreenRE green building certified with EV bays & multi-tier security', 'Direct access to Tun Dr Lim Chong Eu Expressway & Penang Bridge', 'Gross price displayed only; WhatsApp for floor plans & availability']
+        }
+      },
+      {
+        id: 'capehauz',
+        name: 'The Capehauz',
+        region: 'waterfront',
+        statGroup: 'waterfront_gelugor',
+        area: { zh: '槟城海滨走廊 · 牛汝莪', en: 'Penang Waterfront · Gelugor' },
+        titleType: 'commercial',
+        tenure: { zh: '永久地契 · 商业 (HDA)', en: 'Freehold · Commercial (HDA)' },
+        purposes: ['family', 'investment'],
+        priceDisplay: { zh: 'RM 859,000 – RM 1,417,200 (Gross)', en: 'RM 859,000 – RM 1,417,200 (Gross)' },
+        priceSort: 859000,
+        sizeDisplay: '700 – 947 sqft',
+        sizeSort: 700,
+        roomsDisplay: { zh: '1+1 房 2 卫 / 2+1 房 2 卫', en: '1+1R2B / 2+1R2B' },
+        storeys: { zh: '52 层 · 596 户', en: '52 Storeys · 596 Units' },
+        maintFee: { zh: '请私询确认', en: 'Enquire for Details' },
+        completionYear: 2030,
+        completionText: { zh: '预计 2030 年', en: 'Est. 2030' },
+        transitTag: { zh: '近未来槟城海滨 LRT S15', en: 'Near Penang Waterfront LRT S15' },
+        vrUrl: '',
+        coverImg: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1000&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80'
+        ],
+        summary: {
+          zh: '52 层滨海现代地标，共 596 户，拥有 51-52 楼高空 Celestial 无边际泳池与 9 楼半场篮球及度假园林设施。步行即达 750 米海滨长廊、PWCC 会展中心、林祥雄美术馆与 Lotus 超市。',
+          en: 'A 52-storey waterfront residence of 596 units featuring Level 51–52 Celestial Sky Pool and Level 9 resort deck. Moments from the 750m waterfront promenade, PWCC & Lotus Hypermarket.'
+        },
+        layouts: [
+          { type: 'Type A', size: '700 sqft (65 sqm)', desc: { zh: '1+1 房 2 卫（可选阳台/无阳台）· 275 户', en: '1+1R2B (Balcony / Non-Balcony) · 275 units' } },
+          { type: 'Type B & C', size: '947 sqft (88 sqm)', desc: { zh: '2+1 房 2 卫 · 2 个独立车位 · 321 户', en: '2+1R2B · 2 Single Carparks · 321 units' } }
+        ],
+        highlights: {
+          zh: ['稀缺永久地契滨海社区，596 户中低密度规划', '51-52 楼高空天际泳池、Coastal Lounge 与 9 楼半场篮球场', '紧邻未来槟城海滨 LRT S15 站与 The Waterfront Shoppes', '仅展示 Gross 原价，完整户型图与楼层选择请私询顾问'],
+          en: ['Scarce freehold waterfront enclave with 596 curated units', 'Level 51–52 Celestial Sky Pool, Coastal Lounge & Level 9 half-basketball court', 'Near upcoming Penang Waterfront LRT S15 & Waterfront Shoppes', 'Gross price displayed only; WhatsApp for floor plans & availability']
+        }
+      },
+      {
+        id: 'avea',
+        name: 'AVÉA @ Gurney Green',
+        region: 'andaman',
+        statGroup: 'georgetown_andaman',
+        area: { zh: '安达曼岛 · Gurney Green', en: 'Andaman Island · Gurney Green' },
+        titleType: 'commercial',
+        tenure: { zh: '永久地契 · 商业服务式公寓', en: 'Freehold · Serviced Apartment' },
+        purposes: ['luxury', 'family', 'investment'],
+        priceDisplay: { zh: 'RM 751,300 – RM 1,909,600', en: 'RM 751,300 – RM 1,909,600' },
+        priceSort: 751300,
+        sizeDisplay: '678 – 1,076 sqft',
+        sizeSort: 678,
+        roomsDisplay: { zh: '1+1 房至 3 房 2 卫', en: '1+1R to 3R2B' },
+        storeys: { zh: '双栋 51 层 · 1,080 户', en: '2 Towers 51 Storeys · 1,080 Units' },
+        maintFee: 'RM 0.45 psf',
+        completionYear: 2030,
+        completionText: { zh: '预计 2030 年中', en: 'Est. Mid 2030' },
+        transitTag: { zh: '5 英亩岛屿滨海长廊与游艇码头', en: '5-Acre Island Promenade & Marina' },
+        vrUrl: '',
+        coverImg: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1000&q=80'
+        ],
+        summary: {
+          zh: '由百年奢华地产品牌 E&O 匠心打造，矗立于安达曼岛 Gurney Green 核心 5 英亩临海地段。楼下即享滨海商业长廊与露天咖啡馆，配备 50 米无边泳池、宠物草坪、51 楼天际花园及精装家电交付。',
+          en: 'Crafted by E&O on 5 acres at Gurney Green, Andaman Island. Features a waterfront retail promenade right downstairs, 50m lap pool, pet lawn, Level 51 rooftop garden, and premium fitted interiors.'
+        },
+        layouts: [
+          { type: 'Type A & B', size: '678 / 807 sqft', desc: { zh: '1 房 + 书房 · 1-2 卫 · 2 车位', en: '1 Bed + Study · 1–2 Baths · 2 Carparks' } },
+          { type: 'Type C & D', size: '883 / 936 sqft', desc: { zh: '2 房 2 卫 · 独立家政间 · 2 车位', en: '2R2B · Utility Yard · 2 Carparks' } },
+          { type: 'Type E', size: '1,076 sqft', desc: { zh: '3 房 2 卫 · 宽景大阳台 · 3 车位', en: '3R2B · Wide Balcony · 3 Carparks' } }
+        ],
+        highlights: {
+          zh: ['E&O 安达曼岛整体规划，接驳新关仔角 Gurney Bay', '超大 5 楼海景度假平台（50 米泳池、Spa 池、宠物草坪）+ 51 楼天际健身房', '含木地板、智能门锁、全套冷气、厨柜家电、衣柜及洗烘一体机', '全盘配备 20 个 EV 电动车充电车位'],
+          en: ['Masterplanned by E&O on Andaman Island linked to Gurney Bay', 'Expansive Level 5 lifestyle podium (50m lap pool, pet lawn) + Level 51 rooftop gym', 'Includes timber flooring, smart lock, A/C, kitchen appliances, wardrobes & washer-dryer', 'Equipped with 20 EV charging bays']
+        }
+      },
+      {
+        id: 'gvinton',
+        name: "G'Vinton",
+        region: 'georgetown',
+        statGroup: 'georgetown_andaman',
+        area: { zh: '乔治市 · 百万富翁街', en: 'George Town · Millionaire Row' },
+        titleType: 'commercial',
+        tenure: { zh: '永久地契 · 商业服务式公寓', en: 'Freehold · Commercial Serviced Apt' },
+        purposes: ['investment', 'shortstay'],
+        priceDisplay: { zh: 'RM 560,000 – RM 1,943,000', en: 'RM 560,000 – RM 1,943,000' },
+        priceSort: 560000,
+        sizeDisplay: '387 – 1,356 sqft',
+        sizeSort: 387,
+        roomsDisplay: { zh: 'Studio / 2 房 / 复式 Duplex', en: 'Studio / 2R / Duplex' },
+        storeys: { zh: '39 层独栋 · 508 户', en: '39 Storeys · 508 Units' },
+        maintFee: 'RM 0.55 psf (incl. SF)',
+        completionYear: 2027,
+        completionText: { zh: '主体在建中 · 预计 2027 年', en: 'Under Construction · Est. 2027' },
+        transitTag: { zh: '1.6km 鹰阁医院 · 0.4km 美食商圈', en: '1.6km Gleneagles · 0.4km Dining' },
+        vrUrl: '',
+        coverImg: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1000&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=80'
+        ],
+        summary: {
+          zh: '坐落于乔治市尊贵地段 Jalan Sultan Ahmad Shah（百万富翁街），符合槟城 2026 年 UUK TIP 商业短租执照申请资格。紧邻鹰阁、卢源来与槟榔医院医疗旅游圈，39 楼高空无边泳池尽览海景与古迹城景。',
+          en: 'Located on prestigious Jalan Sultan Ahmad Shah (Millionaire Row), eligible under Penang 2026 UUK TIP short-stay licensing rules. Minutes to Gleneagles, Loh Guan Lye & Island Hospital, crowned by a Level 39 infinity sky pool.'
+        },
+        layouts: [
+          { type: 'Type B', size: '387 sqft (36 sqm)', desc: { zh: '精品 Studio 套房 · 享海景或乔治市景', en: 'Boutique Studio · Sea or George Town view' } },
+          { type: 'Type A', size: '474 sqft (44 sqm)', desc: { zh: '灵活 2 房布局 · 干湿分离卫浴', en: 'Versatile 2-Bedroom layout' } },
+          { type: 'Duplex', size: '1,356 sqft (126 sqm)', desc: { zh: '尊享高空复式海景套房', en: 'Signature Sea-View Duplex Suite' } }
+        ],
+        highlights: {
+          zh: ['商业地契服务式公寓，契合槟城 2026 短租新规（UUK TIP）合规趋势', 'CHI Designs 获奖团队操刀大堂、KTV 影音室、共享办公与 39 楼高空泳池', '医疗旅游与古迹观光核心区，周边 1.6–2.5km 覆盖三大专科医院', '可对接专业代管团队（Top Key / ALV），完整配套请私询顾问'],
+          en: ['Commercial serviced apartment well-positioned for Penang 2026 UUK TIP rules', 'Award-winning CHI Designs lobby, vocalist studio, co-working & Level 39 sky pool', 'Heart of Penang medical tourism & UNESCO heritage belt', 'Panel short-stay operators available (Top Key / ALV); enquire for full package']
+        }
+      },
+      {
+        id: 'lumina',
+        name: 'Lumina Residence',
+        region: 'georgetown',
+        statGroup: 'georgetown_andaman',
+        area: { zh: '乔治市 · Pykett Avenue (近新关仔角)', en: 'George Town · Pykett Ave (Next to Gurney)' },
+        titleType: 'residential',
+        tenure: { zh: '永久地契 · 纯住宅地契', en: 'Freehold · Residential Title' },
+        purposes: ['family', 'luxury'],
+        priceDisplay: { zh: '纯住宅大平层 · 私询获取报价', en: 'Residential · Enquire for Pricing' },
+        priceSort: 980000,
+        sizeDisplay: '1,206 – 1,518 sqft',
+        sizeSort: 1206,
+        roomsDisplay: { zh: '3 房 2 卫 (大平层)', en: '3R2B (Spacious)' },
+        storeys: { zh: '双栋 44 层 · 596 户', en: '2 Towers 44 Storeys · 596 Units' },
+        maintFee: { zh: '纯住宅标准 · 请私询', en: 'Residential rate · Enquire' },
+        completionYear: 2027,
+        completionText: { zh: '预计 2027 年', en: 'Est. 2027' },
+        transitTag: { zh: '1km 鹰阁医院 · 3km Gurney Plaza', en: '1km Gleneagles · 3km Gurney Plaza' },
+        vrUrl: '',
+        coverImg: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1000&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?auto=format&fit=crop&w=1000&q=80'
+        ],
+        summary: {
+          zh: '静踞乔治市 Pykett Avenue 低密度富人区，3.3 英亩永久纯住宅地契。双栋 44 层仅 596 户、每层仅 9 户配 3+1 电梯，全盘 1,206 至 1,518 平方尺宽敞三房，配备 9-10 楼双层设施与奥林匹克标准泳池。',
+          en: 'Nestled in the low-density Pykett Avenue enclave next to Gurney Drive on 3.3 acres of Freehold Residential land. Only 9 units per floor (3+1 lifts), 1,206–1,518 sqft layouts, and an Olympic-sized pool.'
+        },
+        layouts: [
+          { type: 'Type D / C / D1', size: '1,206 – 1,324 sqft', desc: { zh: '3 房 2 卫 · 乔治市城景朝向', en: '3R2B · George Town City View' } },
+          { type: 'Type B / B1', size: '1,346 / 1,432 sqft', desc: { zh: '3 房 2 卫 · 新关仔角海景朝向', en: '3R2B · Gurney Drive Sea View' } },
+          { type: 'Type A', size: '1,518 sqft', desc: { zh: '3 房 2 卫角头大平层 · 新关仔角海景', en: '3R2B Corner Unit · Gurney Sea View' } }
+        ],
+        highlights: {
+          zh: ['稀缺乔治市中心纯住宅地契（Residential Title），静谧低密每层仅 9 户', '1–1.5km 内汇聚鹰阁、槟榔、卢源来与北方心脏四大医院', '700m–2.5km 覆盖多家槟城米其林一星与必比登美食名店', '9 楼与 10 楼双层会所设施，含奥林匹克标准泳池与空中花园'],
+          en: ['Rare George Town Freehold Residential Title, low density 9 units/floor', '1–1.5km to Gleneagles, Island, Loh Guan Lye & Northern Heart Hospitals', 'Minutes to Michelin-starred dining & Gurney Plaza / Gurney Paragon', 'Dual-level Level 9 & 10 facilities with Olympic-sized pool']
+        }
+      },
+      {
+        id: 'andabreeze',
+        name: 'AndaBreeze Residences',
+        region: 'batukawan',
+        statGroup: 'other_growth',
+        area: { zh: '威省 · 峇都加湾 Bandar Cassia', en: 'Mainland · Bandar Cassia, Batu Kawan' },
+        titleType: 'commercial',
+        tenure: { zh: '永久地契 · 综合发展 (HDA)', en: 'Freehold · Mixed Development (HDA)' },
+        purposes: ['family'],
+        priceDisplay: { zh: '私询获取详情', en: 'Enquire for Details' },
+        priceSort: 433000,
+        sizeDisplay: '636 – 1,302 sqft',
+        sizeSort: 636,
+        roomsDisplay: { zh: '2 房至 4 房 (2-3 卫)', en: '2R to 4R (2–3 Baths)' },
+        storeys: { zh: '53 & 46 层双塔 · 1,406 户', en: '53 & 46 Storeys · 1,406 Units' },
+        maintFee: 'RM 0.27 + 10% SF',
+        completionYear: 2030,
+        completionText: { zh: '预计 2030 年 Q2', en: 'Est. Q2 2030' },
+        transitTag: { zh: '0.1km Columbia 医院 · 紧邻 IKEA 与二桥', en: '0.1km Columbia Asia · Near IKEA & 2nd Bridge' },
+        vrUrl: 'https://streetview.my/kerjayaproperty/andabreezeresidences/',
+        coverImg: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1000&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=1000&q=80'
+        ],
+        summary: {
+          zh: '坐落于峇都加湾 Bandar Cassia 生态新城核心，由 53 层与 46 层双塔及底层 15 间商铺组成。荣获 GreenRE Gold 绿色认证，坐拥 80+ 项多层度假设施、空中连桥及 360° 顶层海景花园，步行即达 Columbia Asia 医院与 UOW 大学。',
+          en: 'Rising in the heart of Bandar Cassia, Batu Kawan with 53- & 46-storey towers and 15 ground-floor retail lots. GreenRE Gold certified with 80+ multi-level lifestyle facilities, sky bridge, and walking distance to Columbia Asia Hospital & UOW KDU.'
+        },
+        layouts: [
+          { type: 'Type B / B1 / B2', size: '636 – 695 sqft', desc: { zh: '2 房 2 卫 · 现代实用布局 · 2 车位', en: '2R2B · Practical modern layout · 2 Carparks' } },
+          { type: 'Type C / A', size: '894 / 1,023 sqft', desc: { zh: '3 房 2 卫 · 宽敞家庭空间', en: '3R2B · Spacious family living' } },
+          { type: 'Type D / E', size: '1,280 / 1,302 sqft', desc: { zh: '4 房 3 卫 · 多代同堂格局', en: '4R3B · Multi-generational layout' } }
+        ],
+        highlights: {
+          zh: ['Bandar Cassia 地标高度，配备 80+ 项度假设施、50 米泳池与音乐/迷你影院', 'GreenRE Gold 认证 + 5 重智能安防 + 交错式高速停车场坡道', '0.1km Columbia Asia 医院、0.6km UOW KDU、0.8km Design Village、1.7km IKEA', '紧邻槟城第二大桥与南北大道，完整资料与预约参观请私询顾问'],
+          en: ['Tallest landmark in Bandar Cassia with 80+ facilities, 50m lap pool & mini theatre', 'GreenRE Gold certified, 5-tier security & alternate speed carpark ramp', '0.1km Columbia Asia Hospital, 0.6km UOW KDU, 0.8km Design Village, 1.7km IKEA', 'Quick access to Penang 2nd Bridge & NSE; WhatsApp for full details & gallery visit']
+        }
+      },
+      {
+        id: 'eight8',
+        name: 'Eight & Eight Condominium',
+        region: 'tanjungtokong',
+        statGroup: 'other_growth',
+        area: { zh: '丹绒道光 · Desiran Tanjung', en: 'Tanjung Tokong · Desiran Tanjung' },
+        titleType: 'residential',
+        tenure: { zh: '永久地契 (KPKT 更新中) · 纯住宅', en: 'Freehold (Updating KPKT) · Residential' },
+        purposes: ['family'],
+        priceDisplay: { zh: 'RM 691,628 起 (Gross)', en: 'From RM 691,628 (Gross)' },
+        priceSort: 691628,
+        sizeDisplay: '885 – 1,140 sqft',
+        sizeSort: 885,
+        roomsDisplay: { zh: '3 房 2 卫 / 3 房 3 卫', en: '3R2B / 3R3B' },
+        storeys: { zh: '双栋 48 层 · 600 户', en: '2 Towers 48 Storeys · 600 Units' },
+        maintFee: 'RM 0.33 psf (incl. SF)',
+        completionYear: 2029,
+        completionText: { zh: '预计 2029 年 Q3/Q4', en: 'Est. Q3/Q4 2029' },
+        transitTag: { zh: '1.2km Stonyhurst 国际学校 · 1.5km Lotus', en: '1.2km Stonyhurst Int. School · 1.5km Lotus' },
+        vrUrl: '',
+        coverImg: 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1000&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1000&q=80'
+        ],
+        summary: {
+          zh: '由政府关联资深发展商 UDA Land 打造的丹绒道光纯住宅公寓。双栋 48 层共 600 户、每层仅 8 户低密弧形设计，享无梁结构、11 尺挑高楼层与 25 个 EV 充电位，轻松衔接海峡岸广场与国际学校圈。',
+          en: 'A pure residential condominium by UDA Land in Tanjung Tokong. 600 units across two 48-storey towers with low-density 8 units/floor, beam-free flexible layouts, 11ft ceiling height, and 25 EV charging bays.'
+        },
+        layouts: [
+          { type: 'Type A', size: '885 sqft', desc: { zh: '3 房 2 卫 · 无梁灵活间隔 · 296 户', en: '3R2B · Beam-free layout · 296 units' } },
+          { type: 'Type B', size: '1,020 sqft', desc: { zh: '3 房 2 卫 · 宽敞格局 · 148 户', en: '3R2B · Spacious layout · 148 units' } },
+          { type: 'Type C', size: '1,140 sqft', desc: { zh: '3 房 3 卫 · 家庭尊享户型 · 156 户', en: '3R3B · Family suite layout · 156 units' } }
+        ],
+        highlights: {
+          zh: ['丹绒道光成熟高尚区纯住宅地契，管理费仅约 RM 0.33 psf', '每层仅 8 户配 4+1 部电梯，无梁结构支持室内墙体灵活改造', '1.2km Stonyhurst 国际学校、1.5km Lotus 与 Village Grocer、2.3km 海峡岸', '绿建认证 + 25 个 EV 充电位，高性价比入主丹绒道光'],
+          en: ['Pure Residential Title in mature Tanjung Tokong with low RM 0.33 psf maint. fee', 'Low density 8 units/floor (4+1 lifts) with beam-free hackable walls', '1.2km Stonyhurst Int. School, 1.5km Lotus & Village Grocer, 2.3km Straits Quay', 'Green building certified with 25 EV bays']
+        }
+      },
+      {
+        id: 'maldives',
+        name: 'Maldives Residences',
+        region: 'bayanlepas',
+        statGroup: 'other_growth',
+        area: { zh: '峇六拜 · Sungai Tiram (近机场)', en: 'Bayan Lepas · Sungai Tiram (Near Airport)' },
+        titleType: 'residential',
+        tenure: { zh: '永久地契 · 可负担纯住宅', en: 'Freehold · Affordable Residential' },
+        purposes: ['firsthome', 'family'],
+        priceDisplay: { zh: 'RM 498,000 – RM 550,000', en: 'RM 498,000 – RM 550,000' },
+        priceSort: 498000,
+        sizeDisplay: '850 – 930 sqft',
+        sizeSort: 850,
+        roomsDisplay: { zh: '3 房 2 卫', en: '3R2B' },
+        storeys: { zh: '4 栋 33-46 层 · 1,665 户', en: '4 Towers 33–46F · 1,665 Units' },
+        maintFee: 'RM 170–185 + 10% SF',
+        completionYear: 2027,
+        completionText: { zh: '预计 2027 年 Q3', en: 'Est. Q3 2027' },
+        transitTag: { zh: '紧邻恒毅分校 · 5 分钟机场与 FIZ 工业区', en: 'Next to Heng Ee · 5 mins Airport & FIZ' },
+        vrUrl: '',
+        coverImg: 'https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?auto=format&fit=crop&w=1000&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1560185007-cde436f6a4d0?auto=format&fit=crop&w=1000&q=80'
+        ],
+        summary: {
+          zh: '坐落于峇六拜核心 7.077 英亩永久地契土地，以马尔代夫海岛度假村为灵感，拥有 31 项海岛主题设施（无边泳池、水滑梯、水上秋千、露营草坪）。紧邻恒毅中学分校、海峡国际学校与峇六拜工业区，首购族热门之选。',
+          en: 'A 7.077-acre Freehold resort-themed affordable residence in Bayan Lepas featuring 31 Maldives-inspired facilities including infinity pool, water slides & beach club. Adjacent to Heng Ee High School, Straits Int. School & FIZ.'
+        },
+        layouts: [
+          { type: 'Type A / A1 (State)', size: '850 – 900 sqft', desc: { zh: '3 房 2 卫 · 州政府配额单位', en: '3R2B · State Quota Units' } },
+          { type: 'Type B (Public)', size: '850 + 80 sqft (930 sqft)', desc: { zh: '3 房 2 卫升级户型 · 2 车位 · 可 DIY 灵活隔间', en: '3R2B Upgraded · 2 Carparks · Flexi DIY Layout' } }
+        ],
+        highlights: {
+          zh: ['峇六拜罕见永久地契 50 万级三房，月管理费仅 RM 170–185 (+10% SF)', '31 项马尔代夫海岛风会所设施：无边泳池、水上乐园、海滩俱乐部与户外露营区', '步行直达恒毅中学分校与规划华小，极近机场与 FIZ 跨国企业园区', '适合从未购买过可负担房屋的首购族（受 5 年禁售期条例约束）'],
+          en: ['Rare Freehold 3-bedroom ~RM500k in Bayan Lepas with low RM 170–185 maint. fee', '31 Maldives-inspired resort facilities: infinity pool, water slides & camping zone', 'Next to Heng Ee High School, Straits Int. School, Airport & Bayan Lepas FIZ', 'Ideal for first-time affordable home buyers (5-year moratorium applies)']
+        }
+      },
+      {
+        id: 'montview',
+        name: 'Montview Residences',
+        region: 'bukitmertajam',
+        statGroup: 'other_growth',
+        area: { zh: '威省 · 大山脚 Machang Bubok / Alma', en: 'Mainland · Machang Bubok / Alma, BM' },
+        titleType: 'residential',
+        tenure: { zh: '永久地契 · 纯住宅地契', en: 'Freehold · Residential Title' },
+        purposes: ['firsthome', 'family'],
+        priceDisplay: { zh: 'RM 374,680 – RM 551,520 (Gross)', en: 'RM 374,680 – RM 551,520 (Gross)' },
+        priceSort: 374680,
+        sizeDisplay: '897 – 1,209 sqft',
+        sizeSort: 897,
+        roomsDisplay: { zh: '3 房 2 卫', en: '3R2B' },
+        storeys: { zh: '3 栋 18 层 · 580 户', en: '3 Blocks 18 Storeys · 580 Units' },
+        maintFee: 'RM 0.20 + 10% SF',
+        completionYear: 2027,
+        completionText: { zh: '工程逾 72% · 预计 2027 Q1', en: '72%+ Built · Est. Q1 2027' },
+        transitTag: { zh: '近 Alma AEON Mall 与 Lotus 超市', en: 'Near Alma AEON Mall & Lotus' },
+        vrUrl: '',
+        coverImg: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1600573472591-ee6b68d14c68?auto=format&fit=crop&w=1000&q=80'
+        ],
+        summary: {
+          zh: '位于大山脚马章武莫与 Alma 成熟生活圈的 5 英亩永久纯住宅项目，工程进度已超 72%、预计 2027 年初交房。低层 18 楼仅 580 户，坐拥翠绿山景与超低管理费，配备泳池、半场篮球场、蒸汽房与图书馆。',
+          en: 'A 5-acre Freehold Residential condominium in Machang Bubok / Alma, Bukit Mertajam. Over 72% constructed with Q1 2027 completion, low-rise 18 storeys (580 units), mountain views, and ultra-low RM 0.20 psf maintenance fee.'
+        },
+        layouts: [
+          { type: 'Type A', size: '897 sqft', desc: { zh: '3 房 2 卫 · 实用阳台与晾衣区', en: '3R2B · Practical balcony & yard' } },
+          { type: 'Type B', size: '1,008 sqft', desc: { zh: '3 房 2 卫 · 示范单位标准户型', en: '3R2B · Show unit layout' } },
+          { type: 'Type C', size: '1,209 sqft', desc: { zh: '3 房 2 卫 · 宽敞客厅家庭大户型', en: '3R2B · Expansive family living' } }
+        ],
+        highlights: {
+          zh: ['准现房进度（已建逾 72%），预计 2027 年 Q1 即可交房入住', '永久纯住宅地契 + 超亲民管理费 RM 0.20 psf (+10% SF)', '18 层低密山景社区，3 重刷卡安防，卧室标配复合木地板', '数分钟直达 Alma AEON Mall、Lotus、Vangohh 酒店与周边名校'],
+          en: ['Near-completion (72%+ built), target handover Q1 2027', 'Freehold Residential Title with ultra-low RM 0.20 psf (+10% SF) maint. fee', 'Low-rise 18-storey mountain-view community with 3-tier security', 'Minutes to Alma AEON Mall, Lotus, Vangohh Eminent & schools']
+        }
+      },
+      {
+        id: 'pinnacle',
+        name: 'Pinnacle Bukit Gambier',
+        region: 'bukitgambier',
+        statGroup: 'waterfront_gelugor',
+        area: { zh: '牛汝莪 · 武吉甘密 Bukit Gambier', en: 'Gelugor · Bukit Gambier' },
+        titleType: 'commercial',
+        tenure: { zh: '永久地契 · 商业 (HDA)', en: 'Freehold · Commercial (HDA)' },
+        purposes: ['family', 'luxury'],
+        priceDisplay: { zh: 'RM 588,800 – RM 1,711,800', en: 'RM 588,800 – RM 1,711,800' },
+        priceSort: 588800,
+        sizeDisplay: '1,077 – 1,734 sqft',
+        sizeSort: 1077,
+        roomsDisplay: { zh: '3 房 3 卫 / 4 房 4 卫', en: '3R3B / 4R4B' },
+        storeys: { zh: '双塔 45 住宅层 · 982 户', en: '2 Towers 45 Res. Levels · 982 Units' },
+        maintFee: 'RM 0.23 psf (incl. SF)',
+        completionYear: 2030,
+        completionText: { zh: '预计 2030 年 Q1', en: 'Est. Q1 2030' },
+        transitTag: { zh: '专属接驳车直达 LRT / USM / Queensbay', en: 'Exclusive Shuttle to LRT / USM / Queensbay' },
+        vrUrl: '',
+        coverImg: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=80'
+        ],
+        summary: {
+          zh: '坐落于槟岛中央武吉甘密高尚半山区，7.96 英亩永久地契并保留 4.48 英亩（56%）私人森林绿肺，背山面海。全盘 1,077 至 1,734 平方尺三房三卫起（B 座每层仅 4 户），配 43 项设施与专属接驳车往返 LRT、USM 与皇后湾广场。',
+          en: 'Set on 7.96 acres of Freehold hillside land in Bukit Gambier with 4.48 acres (56%) preserved as a private green lung. Spacious 1,077–1,734 sqft 3R3B to 4R4B layouts (Tower B only 4 units/floor), 43 facilities & exclusive resident shuttle to LRT & Queensbay Mall.'
+        },
+        layouts: [
+          { type: 'Tower A (A/B/C)', size: '1,077 – 1,282 sqft', desc: { zh: '3 房 3 卫 · 可拆墙灵活空间 · 2 车位', en: '3R3B · Hackable wall · 2 Carparks' } },
+          { type: 'Tower A (D/D1/E)', size: '1,335 – 1,669 sqft', desc: { zh: '3+1 房 3 卫 / 4 房 4 卫 · 海景/绿肺景', en: '3+1R3B / 4R4B · Sea or Greenery View' } },
+          { type: 'Tower B (F / G)', size: '1,486 / 1,734 sqft', desc: { zh: '每层仅 4 户尊享大平层 · 3R3B / 4R4B · 2-4 车位', en: 'Only 4 units/floor · 3R3B / 4R4B · 2–4 Carparks' } }
+        ],
+        highlights: {
+          zh: ['4.48 英亩私人森林绿肺（56% 绿化率）+ 零廉价屋纯品质社区', '仅 RM 0.23 psf 超低管理费，含 9 重安防、匹克球场、室内儿童乐园与 KTV 室', '提供住户专属接驳车直达 Gelugor & USM LRT 站、皇后湾广场与 Lotus', '1km 衔接亚依淡-敦林苍祐高架绕道，5 分钟至槟城大桥、10 分钟至工业区'],
+          en: ['4.48-acre private green lung (56% green space) with 0% LMC units', 'Ultra-low RM 0.23 psf maint. fee with 9-tier security, pickleball, KTV & indoor theme park', 'Exclusive resident shuttle to Gelugor & USM LRT stations & Queensbay Mall', '1km to Ayer Itam–LCE Bypass, 5km to Penang Bridge, 9km to Bayan Lepas FIZ']
+        }
+      }
+    ];
+
+    const REGIONS = [
+      { id: 'all', zh: '全部区域', en: 'All Areas' },
+      { id: 'waterfront', zh: '槟城海滨 (The Light)', en: 'Penang Waterfront' },
+      { id: 'georgetown', zh: '乔治市中心', en: 'George Town' },
+      { id: 'andaman', zh: '安达曼岛', en: 'Andaman Island' },
+      { id: 'tanjungtokong', zh: '丹绒道光', en: 'Tanjung Tokong' },
+      { id: 'bukitgambier', zh: '武吉甘密', en: 'Bukit Gambier' },
+      { id: 'bayanlepas', zh: '峇六拜', en: 'Bayan Lepas' },
+      { id: 'batukawan', zh: '峇都加湾', en: 'Batu Kawan' },
+      { id: 'bukitmertajam', zh: '大山脚', en: 'Bukit Mertajam' }
+    ];
+
+    const PURPOSES = [
+      { id: 'all', zh: '全部用途', en: 'All Purposes' },
+      { id: 'family', zh: '家庭自住', en: 'Family Own-Stay' },
+      { id: 'investment', zh: '资产配置 / 投资', en: 'Investment' },
+      { id: 'shortstay', zh: '合规旅居 / 短租', en: 'Short-Stay' },
+      { id: 'firsthome', zh: '高性价比 / 首购', en: 'First-Home Value' },
+      { id: 'luxury', zh: '高端低密 / 海景', en: 'Luxury & Low-Density' }
+    ];
+
+    const INSIGHTS = [
+      {
+        id: 'lrt',
+        tag: { zh: '基建红利', en: 'INFRASTRUCTURE' },
+        date: '2026 Q4',
+        title: { zh: '槟城 Mutiara LRT 珍珠线：哪些新盘最受益？', en: 'Penang Mutiara LRT Line: Which New Launches Benefit Most?' },
+        excerpt: { zh: '随着 S15 槟城海滨站、S14 牛汝莪与 S13 理大站规划明朗，沿线海滨走廊与半山区迎来新一轮通勤升级。', en: 'With S15 Penang Waterfront, S14 Gelugor & S13 USM stations mapped out, transit-oriented waterfront & hillside homes gain strong appeal.' },
+        body: {
+          zh: '槟城轻快铁珍珠线（Mutiara Line）将串联矽谷岛、峇六拜国际机场、FIZ 自由工业区、理大（USM）、牛汝莪、槟城海滨（S15）直达光大与北海槟城中环广场。\n\n• 海滨核心受惠盘：Keeperz Suites、The Lighthauz、The Capehauz 紧邻 S15 Penang Waterfront 站，结合 PWCC 国际会展中心与商业长廊，形成“海滨 + 轨道”双引擎。\n• 接驳受惠盘：Pinnacle Bukit Gambier 规划了住户专属接驳车直达 S14 牛汝莪站与 S13 USM 站，兼顾半山静谧与轨道便利。',
+          en: 'The Penang Mutiara LRT Line links Silicon Island, Penang International Airport, Bayan Lepas FIZ, USM, Gelugor, and Penang Waterfront (S15) directly to KOMTAR and Penang Sentral.\n\n• Waterfront Beneficiaries: Keeperz Suites, The Lighthauz & The Capehauz sit right next to S15 Penang Waterfront Station alongside PWCC.\n• Shuttle-Linked Living: Pinnacle Bukit Gambier plans an exclusive resident shuttle directly to S14 Gelugor & S13 USM stations.'
+        }
+      },
+      {
+        id: 'tip',
+        tag: { zh: '政策解读', en: 'REGULATION 2026' },
+        title: { zh: '槟城 2026 短租新规 (UUK TIP) 落地：投资客该如何选盘？', en: 'Penang 2026 Short-Stay Rules (UUK TIP): How Should Investors Choose?' },
+        excerpt: { zh: '2026 年 11 月起槟岛住宅分层公寓全面禁止短租，合规商业服务式公寓迎来供给收缩后的新机遇。', en: 'From Nov 2026, stratified residential condos on Penang Island cannot operate short stays, positioning compliant commercial suites strongly.' },
+        body: {
+          zh: '根据槟城地方政府 2026 年私人民宿附例（UUK TIP），自 2026 年 11 月 1 日起，槟岛（MBPP）范围内所有分层住宅公寓均不可经营短租；仅商业地契的服务式公寓（Serviced Apartment）、SoHo 或商业单位，在获得 JMB/MC 同意后方可申请官方 TIP 执照。\n\n• 合规短租优势：供给大幅收紧但医疗旅游与观光需求持续增长，像 G’Vinton（百万富翁街医疗圈）与海滨走廊服务式套房，具备更清晰的合规经营基础。',
+          en: 'Under Penang’s Private Homestay By-Law 2026 (UUK TIP) effective 1 Nov 2026, stratified residential condos in MBPP are barred from short-term rentals. Only commercial-titled Serviced Apartments & SoHo units with JMB/MC approval may apply for the TIP Licence.\n\n• Strategic Takeaway: Tighter compliant supply meets growing tourism & medical travel demand—putting commercial suites like G’Vinton and waterfront suites in a stronger long-term position.'
+        }
+      },
+      {
+        id: 'guide',
+        tag: { zh: '置业路线图', en: 'BUYER GUIDE' },
+        title: { zh: '预算 40 万到 180 万：槟岛海滨、乔治市与威省怎么选？', en: 'RM 400k to RM 1.8M: Waterfront vs George Town vs Mainland' },
+        excerpt: { zh: '从首购自住、多代同堂升级到海外资产配置，一文梳理 11 个精选新盘的定位差异。', en: 'From first-home buyers to multi-generational upgraders and investors, match your goals to the right Penang enclave.' },
+        body: {
+          zh: '• RM 370k – RM 550k（高性价比自住）：大山脚 Montview Residences（准现房 2027 Q1，超低管理费）与峇六拜 Maldives Residences（近机场与工业区、31 项海岛设施）。\n• RM 580k – RM 850k（升级改善 / 医疗商圈）：武吉甘密 Pinnacle（4.48 英亩绿肺大三房）、丹绒道光 Eight & Eight（纯住宅低密）及乔治市 G’Vinton。\n• RM 820k – RM 1.9M（滨海地标 / 高端资产）：安达曼岛 AVÉA @ Gurney Green、乔治市 Lumina Residence 纯住宅大平层，以及槟城海滨三大地标项目。',
+          en: '• RM 370k – RM 550k (Value Own-Stay): Montview Residences in BM (72%+ built, Q1 2027) and Maldives Residences in Bayan Lepas (near Airport & FIZ).\n• RM 580k – RM 850k (Upgraders & City Hub): Pinnacle Bukit Gambier (4.48-acre green lung), Eight & Eight Tg Tokong (pure residential), and G’Vinton George Town.\n• RM 820k – RM 1.9M (Premier Waterfront & Luxury): AVÉA @ Gurney Green, Lumina Residence, and the Penang Waterfront trio.'
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 4. VIP REGISTRATION GATE & LOCK STATE MANAGEMENT
+    // =========================================================================
+    function openRegisterModal() {
+      document.getElementById('registerModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      if (visitorProfile) {
+        document.getElementById('regName').value = visitorProfile.name || '';
+        document.getElementById('regPhone').value = visitorProfile.phone || '';
+        document.getElementById('regEmail').value = visitorProfile.email || '';
+        document.getElementById('regBudget').value = visitorProfile.budget || 'RM 500k – RM 800k';
+        selectRegRole(visitorProfile.role || 'Buyer');
+        selectRegPurpose(visitorProfile.purpose || 'Own Stay');
+      }
+    }
+
+    function closeRegisterModal() {
+      document.getElementById('registerModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function selectRegRole(role) {
+      regRole = role;
+      const bBtn = document.getElementById('roleBuyerBtn');
+      const aBtn = document.getElementById('roleAgentBtn');
+      if (role === 'Buyer') {
+        bBtn.className = 'py-2 rounded-lg text-xs font-semibold bg-obsidian text-white transition-all';
+        aBtn.className = 'py-2 rounded-lg text-xs font-medium text-charcoal hover:text-obsidian transition-all';
+      } else {
+        aBtn.className = 'py-2 rounded-lg text-xs font-semibold bg-obsidian text-white transition-all';
+        bBtn.className = 'py-2 rounded-lg text-xs font-medium text-charcoal hover:text-obsidian transition-all';
+      }
+    }
+
+    function selectRegPurpose(purpose) {
+      regPurpose = purpose;
+      const oBtn = document.getElementById('purposeOwnBtn');
+      const iBtn = document.getElementById('purposeInvBtn');
+      if (purpose === 'Own Stay') {
+        oBtn.className = 'py-2 rounded-lg text-xs font-semibold bg-obsidian text-white transition-all';
+        iBtn.className = 'py-2 rounded-lg text-xs font-medium text-charcoal hover:text-obsidian transition-all';
+      } else {
+        iBtn.className = 'py-2 rounded-lg text-xs font-semibold bg-obsidian text-white transition-all';
+        oBtn.className = 'py-2 rounded-lg text-xs font-medium text-charcoal hover:text-obsidian transition-all';
+      }
+    }
+
+    async function handleRegistrationSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('regName').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const budget = document.getElementById('regBudget').value;
+
+      if (!name || !phone || !email) return;
+
+      const submitBtn = document.getElementById('regSubmitBtn');
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-70');
+
+      const record = {
+        name,
+        role: regRole,
+        phone,
+        email,
+        purpose: regPurpose,
+        budget,
+        source: trafficAttribution.source || 'Direct',
+        video: trafficAttribution.video || '-',
+        language: currentLang,
+        timestamp: Date.now()
+      };
+
+      // 双通道并行写入：通道 1 (Firebase) + 通道 2 (Google Sheets)
+      const firebaseTask = (async () => {
+        try {
+          if (leadsColRef) {
+            await addDoc(leadsColRef, record);
+          } else {
+            leadsData.unshift(record);
+            localStorage.setItem(LOCAL_LEADS_KEY, JSON.stringify(leadsData));
+          }
+        } catch (err) {
+          console.warn('Firestore save failed, saved locally:', err);
+          leadsData.unshift(record);
+          try { localStorage.setItem(LOCAL_LEADS_KEY, JSON.stringify(leadsData)); } catch (_) {}
+        }
+      })();
+
+      const sheetTask = syncLeadToGoogleSheet(record);
+      await Promise.allSettled([firebaseTask, sheetTask]);
+
+      visitorProfile = record;
+      isUnlocked = true;
+      try { localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(record)); } catch (_) {}
+
+      submitBtn.disabled = false;
+      submitBtn.classList.remove('opacity-70');
+      closeRegisterModal();
+      updateLockUI();
+      showToast(i18n[currentLang].toast_unlocked);
+    }
+
+    function updateLockUI() {
+      const navUnlockBtn = document.getElementById('navUnlockBtn');
+      const heroUnlockBtn = document.getElementById('heroUnlockBtn');
+      const floatingUnlockCta = document.getElementById('floatingUnlockCta');
+      const welcomeBanner = document.getElementById('welcomeBanner');
+      const welcomeText = document.getElementById('welcomeText');
+      const calcLockOverlay = document.getElementById('calcLockOverlay');
+      const calcInner = document.getElementById('calcInner');
+
+      if (isUnlocked && visitorProfile) {
+        navUnlockBtn.classList.add('hidden');
+        navUnlockBtn.classList.remove('sm:inline-flex');
+        heroUnlockBtn.classList.add('hidden');
+        floatingUnlockCta.classList.add('hidden');
+        welcomeBanner.classList.remove('hidden');
+        calcLockOverlay.classList.add('hidden');
+        calcInner.classList.remove('blur-locked');
+
+        welcomeText.textContent = currentLang === 'zh'
+          ? `欢迎，${visitorProfile.name} · 已为您解锁全部 11 盘完整资料 (${visitorProfile.budget})`
+          : `Welcome, ${visitorProfile.name} · All 11 projects unlocked (${visitorProfile.budget})`;
+      } else {
+        navUnlockBtn.classList.remove('hidden');
+        navUnlockBtn.classList.add('sm:inline-flex');
+        heroUnlockBtn.classList.remove('hidden');
+        floatingUnlockCta.classList.remove('hidden');
+        welcomeBanner.classList.add('hidden');
+        calcLockOverlay.classList.remove('hidden');
+        calcInner.classList.add('blur-locked');
+      }
+
+      updateCompareBar();
+      renderProperties();
+      renderInsights();
+    }
+
+    function matchVisitorProfile() {
+      if (!visitorProfile) return openRegisterModal();
+      activeRegion = 'all';
+      activePurpose = visitorProfile.purpose === 'Investment' ? 'investment' : 'family';
+      if (visitorProfile.budget === '< RM 500k') {
+        activePurpose = 'firsthome';
+        activeSort = 'price_asc';
+      } else if (visitorProfile.budget === 'RM 1.8M+') {
+        activePurpose = 'luxury';
+      }
+      renderFilterControls();
+      renderProperties();
+      document.getElementById('properties').scrollIntoView({ behavior: 'smooth' });
+      showToast(i18n[currentLang].toast_profile_matched);
+    }
+
+    // =========================================================================
+    // 5. RENDERING: TRANSLATIONS, FILTERS, PROPERTIES & INSIGHTS
+    // =========================================================================
+    function applyTranslations() {
+      const dict = i18n[currentLang];
+      document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+      document.getElementById('searchInput').placeholder = dict.search_ph;
+
+      // Update language pill style
+      const pZh = document.getElementById('pillZh');
+      const pEn = document.getElementById('pillEn');
+      if (currentLang === 'zh') {
+        pZh.className = 'px-2.5 sm:px-3 py-1 rounded-full bg-obsidian text-white transition-all';
+        pEn.className = 'px-2.5 sm:px-3 py-1 rounded-full text-charcoal transition-all';
+      } else {
+        pEn.className = 'px-2.5 sm:px-3 py-1 rounded-full bg-obsidian text-white transition-all';
+        pZh.className = 'px-2.5 sm:px-3 py-1 rounded-full text-charcoal transition-all';
+      }
+
+      renderFilterControls();
+      updateCalculator();
+      updateLockUI();
+    }
+
+    function renderFilterControls() {
+      // Tenure select
+      const tenureSelect = document.getElementById('tenureSelect');
+      tenureSelect.innerHTML = currentLang === 'zh'
+        ? `<option value="all">全部产权类型</option><option value="residential">纯住宅地契 (Residential)</option><option value="commercial">商业 / HDA 服务式</option>`
+        : `<option value="all">All Title Types</option><option value="residential">Residential Title</option><option value="commercial">Commercial / HDA</option>`;
+      tenureSelect.value = activeTenure;
+
+      // Sort select
+      const sortSelect = document.getElementById('sortSelect');
+      sortSelect.innerHTML = currentLang === 'zh'
+        ? `<option value="featured">默认精选排序</option><option value="price_asc">价格由低至高</option><option value="size_desc">面积由大至小</option><option value="done_asc">最早预计竣工</option>`
+        : `<option value="featured">Sort: Featured</option><option value="price_asc">Price: Low to High</option><option value="size_desc">Size: Largest First</option><option value="done_asc">Earliest Completion</option>`;
+      sortSelect.value = activeSort;
+
+      // Region pills
+      document.getElementById('regionPills').innerHTML = REGIONS.map(r => {
+        const active = activeRegion === r.id;
+        return `<button type="button" onclick="setRegionFilter('${r.id}')"
+          class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition-colors ${
+            active ? 'bg-obsidian text-white border-obsidian' : 'bg-alabaster text-charcoal hairline hover:border-bronze hover:text-obsidian'
+          }">${r[currentLang]}</button>`;
+      }).join('');
+
+      // Purpose pills
+      document.getElementById('purposePills').innerHTML = PURPOSES.map(p => {
+        const active = activePurpose === p.id;
+        return `<button type="button" onclick="setPurposeFilter('${p.id}')"
+          class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition-colors ${
+            active ? 'bg-bronze text-obsidian border-bronze font-semibold' : 'bg-alabaster text-charcoal hairline hover:border-bronze hover:text-obsidian'
+          }">${p[currentLang]}</button>`;
+      }).join('');
+    }
+
+    function getFilteredProjects() {
+      const q = searchQuery.trim().toLowerCase();
+      let list = PROJECTS.filter(p => {
+        if (activeRegion !== 'all') {
+          if (['waterfront_gelugor', 'georgetown_andaman', 'other_growth'].includes(activeRegion)) {
+            if (p.statGroup !== activeRegion) return false;
+          } else if (p.region !== activeRegion) {
+            return false;
+          }
+        }
+        if (activePurpose !== 'all' && !p.purposes.includes(activePurpose)) return false;
+        if (activeTenure !== 'all' && p.titleType !== activeTenure) return false;
+        if (q) {
+          const hay = `${p.name} ${p.area.zh} ${p.area.en} ${p.tenure.zh} ${p.tenure.en} ${p.roomsDisplay.zh} ${p.roomsDisplay.en} ${p.transitTag.zh} ${p.transitTag.en}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (activeSort === 'price_asc') list.sort((a, b) => a.priceSort - b.priceSort);
+      else if (activeSort === 'size_desc') list.sort((a, b) => b.sizeSort - a.sizeSort);
+      else if (activeSort === 'done_asc') list.sort((a, b) => a.completionYear - b.completionYear);
+
+      return list;
+    }
+
+    function renderProperties() {
+      const list = getFilteredProjects();
+      const dict = i18n[currentLang];
+      const container = document.getElementById('propertiesContainer');
+
+      document.getElementById('resultCountText').textContent = currentLang === 'zh'
+        ? `显示 ${list.length} / ${PROJECTS.length} 个项目`
+        : `Showing ${list.length} of ${PROJECTS.length} projects`;
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-3xl border hairline p-12 text-center text-sm text-charcoal">${dict.empty_results}</div>`;
+        return;
+      }
+
+      if (viewMode === 'list') {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl border hairline shadow-sm overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[820px] text-xs">
+              <thead class="bg-alabaster border-b hairline text-charcoal uppercase tracking-wider text-[11px]">
+                <tr>
+                  <th class="py-3.5 px-4 font-semibold">${currentLang === 'zh' ? '楼盘项目' : 'Project'}</th>
+                  <th class="py-3.5 px-4 font-semibold">${dict.lbl_price}</th>
+                  <th class="py-3.5 px-4 font-semibold">${dict.lbl_size}</th>
+                  <th class="py-3.5 px-4 font-semibold">${dict.lbl_rooms}</th>
+                  <th class="py-3.5 px-4 font-semibold">${dict.lbl_done}</th>
+                  <th class="py-3.5 px-4 font-semibold text-right">${currentLang === 'zh' ? '操作' : 'Action'}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y hairline">
+                ${list.map(p => {
+                  const isCmp = compareList.includes(p.id);
+                  return `
+                    <tr class="hover:bg-alabaster/60 transition-colors">
+                      <td class="py-3.5 px-4">
+                        <div class="flex items-center gap-3">
+                          <img src="${p.coverImg}" onerror="this.src='https://placehold.co/160x100/141413/B89668?text=PP'" alt="${p.name}" class="w-16 h-11 rounded-lg object-cover shrink-0" />
+                          <div>
+                            <div class="font-serif text-base font-semibold text-obsidian">${p.name}</div>
+                            <div class="text-[11px] text-charcoal">${p.area[currentLang]} · ${p.tenure[currentLang]}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="py-3.5 px-4 font-semibold ${isUnlocked ? 'text-bronzeDark' : 'text-charcoal'}">
+                        ${isUnlocked ? p.priceDisplay[currentLang] : `<button type="button" onclick="openRegisterModal()" class="px-2.5 py-1 rounded-full bg-alabaster border hairline text-[11px] hover:border-bronze">${dict.lbl_locked_price}</button>`}
+                      </td>
+                      <td class="py-3.5 px-4 text-obsidian">${isUnlocked ? p.sizeDisplay : '<span class="blur-locked">885 – 1,140 sqft</span>'}</td>
+                      <td class="py-3.5 px-4 text-charcoal">${isUnlocked ? p.roomsDisplay[currentLang] : '<span class="blur-locked">3R2B</span>'}</td>
+                      <td class="py-3.5 px-4 text-charcoal">${p.completionText[currentLang]}</td>
+                      <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1.5">
+                          <button type="button" onclick="toggleCompare('${p.id}')"
+                            class="px-3 py-1.5 rounded-lg border text-[11px] font-medium transition-colors ${isCmp ? 'bg-bronze text-obsidian border-bronze font-semibold' : 'bg-alabaster text-obsidian hairline hover:border-bronze'}">
+                            ${isCmp ? dict.btn_compared : dict.btn_compare}
+                          </button>
+                          <button type="button" onclick="handleProjectCardClick('${p.id}')"
+                            class="px-3.5 py-1.5 rounded-lg bg-obsidian hover:bg-obsidianSoft text-white text-[11px] font-medium transition-colors">
+                            ${isUnlocked ? dict.btn_details : dict.lbl_locked_badge}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>`;
+        return;
+      }
+
+      // Gallery Card Grid View
+      container.innerHTML = `<div id="projectsGridList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">` + list.map(p => {
+        const isCmp = compareList.includes(p.id);
+        return `
+          <article data-cms-box="proj-card-${p.id}" class="bg-white rounded-3xl border hairline overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group">
+            <!-- 16:10 Image Header -->
+            <div onclick="handleProjectCardClick('${p.id}')" class="relative aspect-[16/10] bg-obsidian overflow-hidden cursor-pointer">
+              <img data-cms-img="proj_${p.id}_cover" src="${p.coverImg}" onerror="this.src='https://placehold.co/800x500/141413/B89668?text=${encodeURIComponent(p.name)}'"
+                alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-obsidian/70 via-transparent to-obsidian/20"></div>
+              <button type="button" onclick="triggerCmsPhotoUpload('proj_${p.id}_cover', event)"
+                class="cms-img-upload-btn absolute bottom-3 right-3 z-30 items-center gap-1 px-3 py-1.5 rounded-full bg-bronze hover:bg-bronzeLight text-obsidian border border-obsidian/20 text-[11px] font-semibold shadow-lg transition-colors">
+                📷 换封面
+              </button>
+              <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-1 rounded-full bg-obsidian/75 backdrop-blur-sm text-bronzeLight text-[10px] font-semibold tracking-wider uppercase">${p.tenure[currentLang]}</span>
+              </div>
+              <div class="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2 text-white">
+                <div>
+                  <div class="text-[11px] text-white/80">${p.area[currentLang]}</div>
+                  <h3 class="font-serif text-xl sm:text-2xl font-semibold leading-tight">${p.name}</h3>
+                </div>
+                ${!isUnlocked ? `<span class="px-2.5 py-1 rounded-full bg-white/90 text-obsidian text-[10px] font-semibold shrink-0 shadow">${dict.lbl_locked_badge}</span>` : ''}
+              </div>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+              <div>
+                <div class="text-[11px] text-bronzeDark font-medium mb-3 flex items-center gap-1.5">
+                  <span>✦</span><span>${p.transitTag[currentLang]}</span>
+                </div>
+
+                <!-- 2x2 Parameter Grid (Blurred if locked) -->
+                <div class="relative rounded-2xl bg-alabaster border hairline p-3.5 overflow-hidden">
+                  ${!isUnlocked ? `
+                    <button type="button" onclick="openRegisterModal()" class="absolute inset-0 z-10 frosted-lock flex flex-col items-center justify-center p-3 text-center hover:bg-alabaster/85 transition-colors">
+                      <span class="text-xs font-semibold text-obsidian">${dict.lbl_locked_price}</span>
+                      <span class="text-[10px] text-charcoal mt-0.5">${currentLang === 'zh' ? '点击注册免费查看完整参数' : 'Click to unlock full specs'}</span>
+                    </button>
+                  ` : ''}
+                  <div class="grid grid-cols-2 gap-3 text-xs ${!isUnlocked ? 'blur-locked' : ''}">
+                    <div>
+                      <div class="text-[10px] uppercase tracking-wider text-charcoal">${dict.lbl_price}</div>
+                      <div class="font-semibold text-obsidian mt-0.5 leading-snug">${p.priceDisplay[currentLang]}</div>
+                    </div>
+                    <div>
+                      <div class="text-[10px] uppercase tracking-wider text-charcoal">${dict.lbl_size}</div>
+                      <div class="font-semibold text-obsidian mt-0.5">${p.sizeDisplay}</div>
+                    </div>
+                    <div>
+                      <div class="text-[10px] uppercase tracking-wider text-charcoal">${dict.lbl_rooms}</div>
+                      <div class="text-obsidian mt-0.5">${p.roomsDisplay[currentLang]}</div>
+                    </div>
+                    <div>
+                      <div class="text-[10px] uppercase tracking-wider text-charcoal">${dict.lbl_done}</div>
+                      <div class="text-obsidian mt-0.5">${p.completionText[currentLang]}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card Footer Actions -->
+              <div class="pt-3 border-t hairline flex items-center gap-2">
+                <button type="button" onclick="toggleCompare('${p.id}')"
+                  class="px-3 py-2.5 rounded-xl border text-xs font-medium transition-colors shrink-0 ${isCmp ? 'bg-bronze text-obsidian border-bronze font-semibold' : 'bg-alabaster text-obsidian hairline hover:border-bronze'}">
+                  ${isCmp ? dict.btn_compared : dict.btn_compare}
+                </button>
+                <button type="button" onclick="handleProjectCardClick('${p.id}')"
+                  class="flex-1 py-2.5 px-3 rounded-xl bg-obsidian hover:bg-obsidianSoft text-white text-xs font-semibold tracking-wider transition-colors">
+                  ${isUnlocked ? dict.btn_details : dict.lbl_locked_badge}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('') + `</div>`;
+
+      applyCmsToDom(container);
+    }
+
+    function handleProjectCardClick(id) {
+      if (isCmsEditMode) {
+        openProjectModal(id);
+        return;
+      }
+      if (!isUnlocked) {
+        openRegisterModal();
+        return;
+      }
+      openProjectModal(id);
+    }
+
+    // =========================================================================
+    // 6. PROJECT DETAIL MODAL & MULTI-PHOTO GALLERY
+    // =========================================================================
+    let activeModalProjectId = null;
+    let activeModalImgIdx = 0;
+
+    function openProjectModal(id, startIdx = 0) {
+      const p = PROJECTS.find(x => x.id === id);
+      if (!p) return;
+      activeModalProjectId = id;
+      const gallery = (p.gallery && p.gallery.length) ? p.gallery : [p.coverImg];
+      activeModalImgIdx = Math.max(0, Math.min(startIdx, gallery.length - 1));
+      const dict = i18n[currentLang];
+
+      const modalHtml = `
+        <div class="relative">
+          <!-- Close Button -->
+          <button type="button" onclick="closeProjectModal()" aria-label="Close"
+            class="absolute top-4 right-4 z-30 w-9 h-9 rounded-full bg-obsidian/80 hover:bg-obsidian text-white flex items-center justify-center font-bold text-xs shadow-lg">✕</button>
+
+          <!-- Main Gallery Stage -->
+          <div class="relative aspect-[16/10] sm:aspect-[16/9] bg-obsidian overflow-hidden">
+            <img id="modalMainImg" src="${gallery[activeModalImgIdx]}"
+              onerror="this.src='https://placehold.co/1200x675/141413/B89668?text=${encodeURIComponent(p.name)}'"
+              alt="${p.name}" class="w-full h-full object-cover transition-all duration-300" />
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian/70 via-transparent to-obsidian/20 pointer-events-none"></div>
+
+            <!-- Left / Right Arrows -->
+            ${gallery.length > 1 ? `
+              <button type="button" onclick="stepModalImg(-1)" aria-label="Previous photo"
+                class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-obsidian/70 hover:bg-obsidian text-white flex items-center justify-center text-lg font-bold transition-colors">‹</button>
+              <button type="button" onclick="stepModalImg(1)" aria-label="Next photo"
+                class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-obsidian/70 hover:bg-obsidian text-white flex items-center justify-center text-lg font-bold transition-colors">›</button>
+            ` : ''}
+
+            <!-- Photo Counter & CMS Multi-Upload Button -->
+            <div class="absolute top-4 left-4 z-20 flex items-center gap-2">
+              <span id="modalPhotoCounter" class="px-3 py-1 rounded-full bg-obsidian/75 backdrop-blur-sm text-white text-[11px] font-medium">
+                ${activeModalImgIdx + 1} / ${gallery.length}
+              </span>
+              <button type="button" onclick="triggerCmsMultiPhotoUpload('${p.id}', event)"
+                class="cms-img-upload-btn items-center gap-1 px-3 py-1 rounded-full bg-bronze hover:bg-bronzeLight text-obsidian text-[11px] font-semibold shadow-md transition-colors">
+                ＋ 添加多张照片
+              </button>
+            </div>
+
+            <!-- Title Overlay -->
+            <div class="absolute bottom-4 left-5 right-5 text-white pointer-events-none">
+              <div class="text-[11px] uppercase tracking-[0.16em] text-bronzeLight font-semibold">${p.area[currentLang]} · ${p.tenure[currentLang]}</div>
+              <h3 class="font-serif text-2xl sm:text-3xl font-semibold mt-0.5">${p.name}</h3>
+            </div>
+          </div>
+
+          <!-- Thumbnails Strip -->
+          <div class="px-5 sm:px-7 pt-4 flex items-center gap-2.5 overflow-x-auto no-scrollbar">
+            ${gallery.map((imgUrl, idx) => `
+              <div class="relative shrink-0 group">
+                <button type="button" onclick="switchModalImg(${idx})"
+                  class="modal-thumb-btn w-20 h-14 rounded-xl overflow-hidden border-2 transition-all ${idx === activeModalImgIdx ? 'border-bronze ring-2 ring-bronze/30' : 'border-transparent opacity-75 hover:opacity-100'}">
+                  <img src="${imgUrl}" onerror="this.src='https://placehold.co/160x112/141413/B89668?text=Photo'" alt="Thumb ${idx + 1}" class="w-full h-full object-cover" />
+                </button>
+                <button type="button" onclick="triggerCmsPhotoUpload('proj_${p.id}_gal_${idx}', event)" title="替换此图"
+                  class="cms-img-upload-btn absolute -top-1.5 -left-1.5 z-20 w-5 h-5 rounded-full bg-bronze text-obsidian text-[10px] items-center justify-center shadow">📷</button>
+                ${gallery.length > 1 ? `
+                  <button type="button" onclick="deleteProjectGalleryPhoto('${p.id}', ${idx}, event)" title="删除此图"
+                    class="cms-img-upload-btn absolute -top-1.5 -right-1.5 z-20 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-bold items-center justify-center shadow">✕</button>
+                ` : ''}
+              </div>
+            `).join('')}
+            <button type="button" onclick="triggerCmsMultiPhotoUpload('${p.id}', event)"
+              class="cms-img-upload-btn shrink-0 w-20 h-14 rounded-xl border-2 border-dashed border-bronze/70 hover:bg-bronze/10 text-bronzeDark text-[11px] font-semibold flex-col items-center justify-center gap-0.5 transition-colors">
+              <span>＋</span><span>加照片</span>
+            </button>
+          </div>
+
+          <!-- Content Body -->
+          <div class="p-5 sm:p-7 space-y-6">
+            <!-- Key Specs Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-3.5 rounded-2xl bg-alabaster border hairline">
+                <div class="text-[10px] uppercase tracking-wider text-charcoal">${dict.lbl_price}</div>
+                <div class="text-xs sm:text-sm font-semibold text-bronzeDark mt-1">${p.priceDisplay[currentLang]}</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-alabaster border hairline">
+                <div class="text-[10px] uppercase tracking-wider text-charcoal">${dict.lbl_size}</div>
+                <div class="text-xs sm:text-sm font-semibold text-obsidian mt-1">${p.sizeDisplay}</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-alabaster border hairline">
+                <div class="text-[10px] uppercase tracking-wider text-charcoal">${dict.lbl_maint}</div>
+                <div class="text-xs sm:text-sm font-semibold text-obsidian mt-1">${typeof p.maintFee === 'string' ? p.maintFee : p.maintFee[currentLang]}</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-alabaster border hairline">
+                <div class="text-[10px] uppercase tracking-wider text-charcoal">${dict.lbl_done}</div>
+                <div class="text-xs sm:text-sm font-semibold text-obsidian mt-1">${p.completionText[currentLang]}</div>
+              </div>
+            </div>
+
+            <!-- Summary -->
+            <div>
+              <h4 class="text-xs font-semibold uppercase tracking-[0.16em] text-bronzeDark mb-2">${currentLang === 'zh' ? '项目概览' : 'OVERVIEW'}</h4>
+              <p class="text-sm text-obsidian/85 leading-relaxed">${p.summary[currentLang]}</p>
+              <div class="mt-2.5 flex flex-wrap gap-2 text-[11px] text-charcoal">
+                <span class="px-2.5 py-1 rounded-full bg-alabaster border hairline">${p.storeys[currentLang]}</span>
+                <span class="px-2.5 py-1 rounded-full bg-alabaster border hairline">${p.transitTag[currentLang]}</span>
+              </div>
+            </div>
+
+            <!-- Layouts -->
+            <div>
+              <h4 class="text-xs font-semibold uppercase tracking-[0.16em] text-bronzeDark mb-2.5">${currentLang === 'zh' ? '主力户型配置' : 'UNIT LAYOUTS'}</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${p.layouts.map(l => `
+                  <div class="p-3.5 rounded-2xl bg-alabaster border hairline flex items-start justify-between gap-3">
+                    <div>
+                      <div class="text-xs font-semibold text-obsidian">${l.type}</div>
+                      <div class="text-[11px] text-charcoal mt-0.5">${l.desc[currentLang]}</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-white border hairline text-[11px] font-semibold text-bronzeDark shrink-0">${l.size}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Highlights -->
+            <div>
+              <h4 class="text-xs font-semibold uppercase tracking-[0.16em] text-bronzeDark mb-2.5">${currentLang === 'zh' ? '核心亮点' : 'KEY HIGHLIGHTS'}</h4>
+              <ul class="space-y-2">
+                ${p.highlights[currentLang].map(h => `
+                  <li class="flex items-start gap-2.5 text-xs sm:text-sm text-obsidian/85">
+                    <span class="text-bronze mt-0.5 shrink-0">✦</span>
+                    <span>${h}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+
+            <!-- Action Footer -->
+            <div class="pt-4 border-t hairline flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <button type="button" onclick="openProjectWhatsApp('${p.id}')"
+                class="flex-1 py-3.5 px-5 rounded-xl bg-obsidian hover:bg-obsidianSoft text-white text-xs sm:text-sm font-semibold tracking-wider transition-colors flex items-center justify-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-waGreen"></span>
+                <span>${currentLang === 'zh' ? `WhatsApp 咨询 ${p.name} 完整价目与户型图` : `WhatsApp Jing Yi for ${p.name} Floor Plans & Pricing`}</span>
+              </button>
+              ${p.vrUrl ? `
+                <a href="${p.vrUrl}" target="_blank" rel="noopener noreferrer"
+                  class="py-3.5 px-5 rounded-xl bg-alabaster hover:bg-stoneBg border hairline text-obsidian text-xs font-semibold tracking-wider text-center transition-colors">
+                  ${dict.btn_vr} ↗
+                </a>
+              ` : `
+                <button type="button" onclick="requestVRTourWhatsApp('${p.id}')"
+                  class="py-3.5 px-5 rounded-xl bg-alabaster hover:bg-stoneBg border hairline text-obsidian text-xs font-semibold tracking-wider text-center transition-colors">
+                  ${currentLang === 'zh' ? '索取电子楼书 / 实景' : 'Request E-Brochure'}
+                </button>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('projectModalContent').innerHTML = modalHtml;
+      document.getElementById('projectModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      applyCmsToDom(document.getElementById('projectModalContent'));
+    }
+
+    function closeProjectModal() {
+      document.getElementById('projectModal').classList.add('hidden');
+      document.body.style.overflow = '';
+      activeModalProjectId = null;
+    }
+
+    function switchModalImg(idx) {
+      const p = PROJECTS.find(x => x.id === activeModalProjectId);
+      if (!p) return;
+      const gallery = (p.gallery && p.gallery.length) ? p.gallery : [p.coverImg];
+      if (idx < 0 || idx >= gallery.length) return;
+      activeModalImgIdx = idx;
+      const mainImg = document.getElementById('modalMainImg');
+      if (mainImg) mainImg.src = gallery[idx];
+      const counter = document.getElementById('modalPhotoCounter');
+      if (counter) counter.textContent = `${idx + 1} / ${gallery.length}`;
+      document.querySelectorAll('.modal-thumb-btn').forEach((btn, i) => {
+        btn.className = `modal-thumb-btn w-20 h-14 rounded-xl overflow-hidden border-2 transition-all ${
+          i === idx ? 'border-bronze ring-2 ring-bronze/30' : 'border-transparent opacity-75 hover:opacity-100'
+        }`;
+      });
+    }
+
+    function stepModalImg(delta) {
+      const p = PROJECTS.find(x => x.id === activeModalProjectId);
+      if (!p) return;
+      const gallery = (p.gallery && p.gallery.length) ? p.gallery : [p.coverImg];
+      const next = (activeModalImgIdx + delta + gallery.length) % gallery.length;
+      switchModalImg(next);
+    }
+
+    // =========================================================================
+    // 7. FILTER, SEARCH, SORT & VIEW HANDLERS
+    // =========================================================================
+    function toggleLanguage() {
+      currentLang = currentLang === 'zh' ? 'en' : 'zh';
+      applyTranslations();
+    }
+
+    function setRegionFilter(id) {
+      activeRegion = id;
+      renderFilterControls();
+      renderProperties();
+    }
+
+    function setPurposeFilter(id) {
+      activePurpose = id;
+      renderFilterControls();
+      renderProperties();
+    }
+
+    function handleTenure(val) {
+      activeTenure = val;
+      renderProperties();
+    }
+
+    function handleSort(val) {
+      activeSort = val;
+      renderProperties();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val;
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (val.trim()) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
+      renderProperties();
+    }
+
+    function clearSearch() {
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderProperties();
+    }
+
+    function resetAllFilters() {
+      activeRegion = 'all';
+      activePurpose = 'all';
+      activeTenure = 'all';
+      activeSort = 'featured';
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderFilterControls();
+      renderProperties();
+    }
+
+    function quickFilterFromStat(group) {
+      activeRegion = group;
+      activePurpose = 'all';
+      activeTenure = 'all';
+      renderFilterControls();
+      renderProperties();
+      document.getElementById('properties').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      const gridBtn = document.getElementById('viewGridBtn');
+      const listBtn = document.getElementById('viewListBtn');
+      if (mode === 'grid') {
+        gridBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-obsidian text-white transition-all flex items-center gap-1.5';
+        listBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-charcoal hover:text-obsidian transition-all flex items-center gap-1.5';
+      } else {
+        listBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-obsidian text-white transition-all flex items-center gap-1.5';
+        gridBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-charcoal hover:text-obsidian transition-all flex items-center gap-1.5';
+      }
+      renderProperties();
+    }
+
+    // =========================================================================
+    // 8. MULTI-PROJECT COMPARISON MATRIX
+    // =========================================================================
+    function toggleCompare(id) {
+      if (!isUnlocked && !isCmsEditMode) {
+        openRegisterModal();
+        return;
+      }
+      const idx = compareList.indexOf(id);
+      if (idx > -1) {
+        compareList.splice(idx, 1);
+      } else {
+        if (compareList.length >= 4) {
+          showToast(i18n[currentLang].toast_compare_max);
+          return;
+        }
+        compareList.push(id);
+      }
+      updateCompareBar();
+      renderProperties();
+    }
+
+    function clearCompare() {
+      compareList = [];
+      updateCompareBar();
+      renderProperties();
+    }
+
+    function updateCompareBar() {
+      const bar = document.getElementById('compareBar');
+      const badge = document.getElementById('navCompareBadge');
+      if (!isUnlocked || compareList.length === 0) {
+        bar.classList.add('hidden');
+        badge.classList.add('hidden');
+        return;
+      }
+      badge.textContent = compareList.length;
+      badge.classList.remove('hidden');
+      document.getElementById('compareBarCount').textContent = compareList.length;
+      const names = compareList.map(id => {
+        const p = PROJECTS.find(x => x.id === id);
+        return p ? p.name : '';
+      }).filter(Boolean).join(' · ');
+      document.getElementById('compareBarNames').textContent = names;
+      bar.classList.remove('hidden');
+    }
+
+    function handleCompareNavClick() {
+      if (!isUnlocked && !isCmsEditMode) {
+        openRegisterModal();
+        return;
+      }
+      if (compareList.length < 2) {
+        document.getElementById('properties').scrollIntoView({ behavior: 'smooth' });
+        showToast(i18n[currentLang].toast_compare_need);
+        return;
+      }
+      openCompareModal();
+    }
+
+    function openCompareModal() {
+      if (!isUnlocked && !isCmsEditMode) return openRegisterModal();
+      if (compareList.length < 2) {
+        showToast(i18n[currentLang].toast_compare_need);
+        return;
+      }
+      const selected = compareList.map(id => PROJECTS.find(x => x.id === id)).filter(Boolean);
+      const rows = [
+        { label: currentLang === 'zh' ? '区域板块' : 'Location', get: p => p.area[currentLang] },
+        { label: currentLang === 'zh' ? '产权与地契' : 'Tenure & Title', get: p => p.tenure[currentLang] },
+        { label: currentLang === 'zh' ? '参考价' : 'Reference Price', get: p => `<span class="font-semibold text-bronzeDark">${p.priceDisplay[currentLang]}</span>` },
+        { label: currentLang === 'zh' ? '建筑面积' : 'Built-up Size', get: p => p.sizeDisplay },
+        { label: currentLang === 'zh' ? '主力房型' : 'Layouts', get: p => p.roomsDisplay[currentLang] },
+        { label: currentLang === 'zh' ? '楼高与总户数' : 'Scale', get: p => p.storeys[currentLang] },
+        { label: currentLang === 'zh' ? '管理费' : 'Maint. Fee', get: p => typeof p.maintFee === 'string' ? p.maintFee : p.maintFee[currentLang] },
+        { label: currentLang === 'zh' ? '预计竣工' : 'Est. Completion', get: p => p.completionText[currentLang] },
+        { label: currentLang === 'zh' ? '交通 / 卖点' : 'Key Highlight', get: p => p.transitTag[currentLang] }
+      ];
+
+      const bodyHtml = `
+        <table class="w-full text-left border-collapse min-w-[640px] text-xs">
+          <thead>
+            <tr class="border-b hairline">
+              <th class="py-3 px-3 text-charcoal font-semibold w-36 bg-alabaster rounded-tl-xl">${currentLang === 'zh' ? '对比维度' : 'Attribute'}</th>
+              ${selected.map(p => `
+                <th class="py-3 px-3 align-top">
+                  <img src="${p.coverImg}" class="w-full h-24 object-cover rounded-xl mb-2" />
+                  <div class="font-serif text-base font-semibold text-obsidian">${p.name}</div>
+                </th>
+              `).join('')}
+            </tr>
+          </thead>
+          <tbody class="divide-y hairline">
+            ${rows.map(r => `
+              <tr>
+                <td class="py-3 px-3 font-semibold text-charcoal bg-alabaster/70">${r.label}</td>
+                ${selected.map(p => `<td class="py-3 px-3 text-obsidian">${r.get(p)}</td>`).join('')}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <div class="mt-6 flex justify-end">
+          <button type="button" onclick="sendCompareToWhatsApp()"
+            class="px-5 py-3 rounded-xl bg-obsidian hover:bg-obsidianSoft text-white text-xs font-semibold tracking-wider flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-waGreen"></span>
+            <span>${currentLang === 'zh' ? '将这组对比发给 Jing Yi 获取专业建议' : 'Send Comparison to Jing Yi on WhatsApp'}</span>
+          </button>
+        </div>
+      `;
+
+      document.getElementById('compareModalBody').innerHTML = bodyHtml;
+      document.getElementById('compareModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCompareModal() {
+      document.getElementById('compareModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function sendCompareToWhatsApp() {
+      const names = compareList.map(id => PROJECTS.find(x => x.id === id)?.name).filter(Boolean).join(', ');
+      const msg = currentLang === 'zh'
+        ? `Hi Jing Yi，我在 PENANG PRIME 网站对比了以下楼盘：${names}。想了解它们的最新报价表与推荐建议。`
+        : `Hi Jing Yi, I compared these projects on PENANG PRIME: ${names}. Could you share the latest pricing and recommendations?`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    // =========================================================================
+    // 9. 60% DSR MALAYSIA MORTGAGE CALCULATOR
+    // =========================================================================
+    function updateCalculator() {
+      const price = Number(document.getElementById('calcPrice').value) || 750000;
+      const downPct = Number(document.getElementById('calcDown').value) || 0;
+      const rate = Number(document.getElementById('calcRate').value) || 3.85;
+      const years = Number(document.getElementById('calcTenure').value) || 35;
+
+      const downAmt = Math.round(price * (downPct / 100));
+      const loanAmt = Math.max(0, price - downAmt);
+      const monthlyRate = (rate / 100) / 12;
+      const n = years * 12;
+
+      let monthly = 0;
+      if (loanAmt > 0 && monthlyRate > 0) {
+        const factor = Math.pow(1 + monthlyRate, n);
+        monthly = Math.round(loanAmt * (monthlyRate * factor) / (factor - 1));
+      } else if (loanAmt > 0) {
+        monthly = Math.round(loanAmt / n);
+      }
+
+      const dsr60Income = Math.round(monthly / 0.60);
+
+      document.getElementById('priceDisplay').textContent = `RM ${price.toLocaleString()}`;
+      document.getElementById('downPctDisplay').textContent = `${downPct}%`;
+      document.getElementById('rateDisplay').textContent = `${rate.toFixed(2)}%`;
+      document.getElementById('tenureDisplay').textContent = `${years} ${i18n[currentLang].years_unit}`;
+      document.getElementById('monthlyResult').textContent = monthly.toLocaleString();
+      document.getElementById('loanAmtResult').textContent = `RM ${loanAmt.toLocaleString()}`;
+      document.getElementById('downAmtResult').textContent = `RM ${downAmt.toLocaleString()}`;
+      document.getElementById('dsr60Result').textContent = `RM ${dsr60Income.toLocaleString()}`;
+    }
+
+    function sendCalcToWhatsApp() {
+      const price = Number(document.getElementById('calcPrice').value).toLocaleString();
+      const downPct = document.getElementById('calcDown').value;
+      const rate = Number(document.getElementById('calcRate').value).toFixed(2);
+      const years = document.getElementById('calcTenure').value;
+      const monthly = document.getElementById('monthlyResult').textContent;
+      const dsr60 = document.getElementById('dsr60Result').textContent;
+      const msg = currentLang === 'zh'
+        ? `Hi Jing Yi，我刚用网站房贷试算器算了一下：房价 RM ${price}，头期 ${downPct}%，利率 ${rate}%，${years} 年供期，预计月供 RM ${monthly}（60% DSR 建议月薪 ${dsr60}）。想请您推荐符合预算的槟城新盘。`
+        : `Hi Jing Yi, I used the mortgage calculator: Price RM ${price}, Downpayment ${downPct}%, Rate ${rate}%, ${years} yrs, est. RM ${monthly}/mo (60% DSR net income ${dsr60}). Please recommend suitable Penang launches.`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    // =========================================================================
+    // 10. PENANG MARKET INSIGHTS
+    // =========================================================================
+    function renderInsights() {
+      const dict = i18n[currentLang];
+      const grid = document.getElementById('insightsGrid');
+      grid.innerHTML = INSIGHTS.map(item => `
+        <article data-cms-box="insight-${item.id}" class="bg-white rounded-3xl border hairline p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.16em] text-bronzeDark mb-3">
+              <span>${item.tag[currentLang]}</span>
+              <span class="text-charcoal">${item.date}</span>
+            </div>
+            <h3 class="font-serif text-xl font-semibold text-obsidian leading-snug">${item.title[currentLang]}</h3>
+            <p class="text-xs text-charcoal mt-2.5 leading-relaxed">${item.excerpt[currentLang]}</p>
+          </div>
+          <div class="mt-5 pt-4 border-t hairline">
+            <button type="button" onclick="openInsightModal('${item.id}')"
+              class="text-xs font-semibold text-obsidian hover:text-bronzeDark transition-colors">
+              ${isUnlocked ? dict.btn_read_more : dict.btn_unlock_read}
+            </button>
+          </div>
+        </article>
+      `).join('');
+      applyCmsToDom(grid);
+    }
+
+    function openInsightModal(id) {
+      if (!isUnlocked && !isCmsEditMode) return openRegisterModal();
+      const item = INSIGHTS.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('insightModalContent').innerHTML = `
+        <div class="flex items-start justify-between gap-4 pb-4 border-b hairline">
+          <div>
+            <div class="text-[10px] font-semibold uppercase tracking-[0.18em] text-bronzeDark">${item.tag[currentLang]} · ${item.date}</div>
+            <h3 class="font-serif text-2xl font-semibold text-obsidian mt-1">${item.title[currentLang]}</h3>
+          </div>
+          <button type="button" onclick="closeInsightModal()" class="w-8 h-8 rounded-full bg-alabaster hover:bg-stoneBg flex items-center justify-center font-bold text-xs shrink-0">✕</button>
+        </div>
+        <div class="mt-5 text-sm text-obsidian/85 leading-relaxed whitespace-pre-line">${item.body[currentLang]}</div>
+        <div class="mt-6 pt-4 border-t hairline flex justify-end">
+          <button type="button" onclick="openGeneralWhatsApp()"
+            class="px-5 py-2.5 rounded-xl bg-obsidian hover:bg-obsidianSoft text-white text-xs font-semibold tracking-wider flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-waGreen"></span>
+            <span>${currentLang === 'zh' ? '与 Jing Yi 进一步探讨' : 'Discuss with Jing Yi'}</span>
+          </button>
+        </div>
+      `;
+      document.getElementById('insightModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      applyCmsToDom(document.getElementById('insightModalContent'));
+    }
+
+    function closeInsightModal() {
+      document.getElementById('insightModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    // =========================================================================
+    // 11. WHATSAPP & CLIPBOARD HELPERS
+    // =========================================================================
+    function openGeneralWhatsApp() {
+      const profileNote = visitorProfile
+        ? (currentLang === 'zh' ? `（我是 ${visitorProfile.name}，预算 ${visitorProfile.budget}）` : ` (I'm ${visitorProfile.name}, budget ${visitorProfile.budget})`)
+        : '';
+      const msg = currentLang === 'zh'
+        ? `Hi Jing Yi，我刚浏览了 PENANG PRIME 网站${profileNote}，想了解槟城精选新盘的详细资料与最新配套。`
+        : `Hi Jing Yi, I just visited PENANG PRIME${profileNote} and would like to enquire about Penang new launches.`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function openProjectWhatsApp(id) {
+      const p = PROJECTS.find(x => x.id === id);
+      if (!p) return;
+      const msg = currentLang === 'zh'
+        ? `Hi Jing Yi，我对【${p.name}】很感兴趣，想获取完整价目表、户型图以及预约参观示范单位。`
+        : `Hi Jing Yi, I'm interested in ${p.name}. Could you share the latest pricing, floor plans, and viewing arrangement?`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function requestVRTourWhatsApp(id) {
+      const p = PROJECTS.find(x => x.id === id);
+      if (!p) return;
+      const msg = currentLang === 'zh'
+        ? `Hi Jing Yi，请问可以发我【${p.name}】的电子楼书与实景视频吗？`
+        : `Hi Jing Yi, could you send me the E-Brochure and virtual tour for ${p.name}?`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function copyTextFallback(text, successMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      } catch (e) {
+        showToast(text);
+      }
+    }
+
+    function copySocialHandle() {
+      copyTextFallback(SOCIAL_HANDLE, i18n[currentLang].toast_copied);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+    }
+
+    // =========================================================================
+    // 12. SECRET 5-TAP ENTRY (VIP ACCESS -> CRM ADMIN / PENANG PRIME -> VISUAL CMS)
+    // =========================================================================
+    let vipTapCount = 0;
+    let vipTapTimer = null;
+    let brandTapCount = 0;
+    let brandTapTimer = null;
+    let pendingPinTarget = 'crm';
+
+    function handleVipAccessTap() {
+      vipTapCount++;
+      clearTimeout(vipTapTimer);
+      vipTapTimer = setTimeout(() => { vipTapCount = 0; }, 3000);
+      if (vipTapCount >= 5) {
+        vipTapCount = 0;
+        closeRegisterModal();
+        openAdminPinModal('crm');
+      }
+    }
+
+    function handleBrandLogoTap(e) {
+      e.preventDefault();
+      brandTapCount++;
+      clearTimeout(brandTapTimer);
+      brandTapTimer = setTimeout(() => { brandTapCount = 0; }, 3000);
+      if (brandTapCount >= 5) {
+        brandTapCount = 0;
+        openAdminPinModal('cms');
+      } else if (brandTapCount === 1) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function openAdminPinModal(target) {
+      pendingPinTarget = target;
+      document.getElementById('adminPinTitle').textContent = target === 'cms' ? '进入可视化编辑模式' : '管理员客户后台';
+      document.getElementById('adminPinDesc').textContent = target === 'cms'
+        ? '请输入 4 位管理员 PIN 码（默认 1016）以编辑文字、照片和模块'
+        : '请输入 4 位管理员 PIN 码（默认 1016）查看客户留资名单';
+      document.getElementById('adminPinInput').value = '';
+      document.getElementById('adminPinError').classList.add('hidden');
+      document.getElementById('adminPinModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => document.getElementById('adminPinInput').focus(), 80);
+    }
+
+    function closeAdminPinModal() {
+      document.getElementById('adminPinModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function verifyAdminPin(e) {
+      e.preventDefault();
+      const val = document.getElementById('adminPinInput').value.trim();
+      if (val !== ADMIN_PIN) {
+        document.getElementById('adminPinError').classList.remove('hidden');
+        return;
+      }
+      closeAdminPinModal();
+      if (pendingPinTarget === 'cms') {
+        enterCmsEditMode();
+      } else {
+        openAdminDashboard();
+      }
+    }
+
+    // =========================================================================
+    // 13. ADMIN CRM DASHBOARD, CLEAN TRACKING LINKS & GOOGLE SHEETS SCRIPT
+    // =========================================================================
+    function openAdminDashboard() {
+      document.getElementById('adminDashboardModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      const baseInput = document.getElementById('trkBaseUrl');
+      if (!baseInput.value) {
+        const origin = window.location.origin;
+        baseInput.value = (origin && origin.startsWith('http') && !origin.includes('scf.usercontent'))
+          ? origin
+          : 'https://penangprime.netlify.app';
+      }
+      updateTrackingPreview();
+      renderAdminDashboard();
+    }
+
+    function closeAdminDashboard() {
+      document.getElementById('adminDashboardModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function openLeadsFromCms() {
+      openAdminDashboard();
+    }
+
+    function setAdminFilter(filter) {
+      adminFilter = filter;
+      renderAdminDashboard();
+    }
+
+    function renderAdminDashboard() {
+      // Connection badges
+      const fbBadge = document.getElementById('firebaseStatusBadge');
+      fbBadge.innerHTML = isFirebaseConnected
+        ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Firebase: 已实时连接`
+        : `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Firebase: 本地模式`;
+
+      const shBadge = document.getElementById('sheetStatusBadge');
+      shBadge.innerHTML = GOOGLE_SHEET_WEBHOOK_URL
+        ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Google Sheets: 已配置`
+        : `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Google Sheets: 待填入链接`;
+
+      const total = leadsData.length;
+      const buyers = leadsData.filter(l => l.role === 'Buyer').length;
+      const agents = leadsData.filter(l => l.role === 'Agent').length;
+      document.getElementById('adminTotalCount').textContent = total;
+      document.getElementById('adminBuyerCount').textContent = buyers;
+      document.getElementById('adminAgentCount').textContent = agents;
+
+      const tabs = [
+        { id: 'all', label: `全部 (${total})` },
+        { id: 'Buyer', label: `买家 (${buyers})` },
+        { id: 'Agent', label: `中介 (${agents})` },
+        { id: 'Investment', label: '投资需求' },
+        { id: 'Own Stay', label: '自住需求' }
+      ];
+      document.getElementById('adminFilterTabs').innerHTML = tabs.map(t => `
+        <button type="button" onclick="setAdminFilter('${t.id}')"
+          class="px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+            adminFilter === t.id ? 'bg-obsidian text-white border-obsidian' : 'bg-alabaster text-charcoal hairline hover:border-bronze'
+          }">${t.label}</button>
+      `).join('');
+
+      const filtered = leadsData.filter(l => {
+        if (adminFilter === 'Buyer' || adminFilter === 'Agent') return l.role === adminFilter;
+        if (adminFilter === 'Investment' || adminFilter === 'Own Stay') return l.purpose === adminFilter;
+        return true;
+      });
+
+      const tbody = document.getElementById('adminLeadsTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-charcoal">暂无留资记录</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(l => {
+        const dt = l.timestamp ? new Date(l.timestamp).toLocaleString('zh-MY', { hour12: false }) : '-';
+        const cleanPhone = String(l.phone || '').replace(/[^0-9]/g, '');
+        const waPhone = cleanPhone.startsWith('0') ? '6' + cleanPhone : cleanPhone;
+        const waFollow = `https://wa.me/${waPhone}?text=${encodeURIComponent(`Hi ${l.name}，我是 Jing Yi，看到您刚在 PENANG PRIME 登记了解槟城新盘（预算 ${l.budget}），请问哪几个项目最吸引您？`)}`;
+        return `
+          <tr class="hover:bg-alabaster/60">
+            <td class="py-3 px-4 text-charcoal whitespace-nowrap">${dt}</td>
+            <td class="py-3 px-4 font-semibold text-obsidian">${l.name || '-'}</td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${l.role === 'Agent' ? 'bg-stoneBg text-obsidian' : 'bg-bronze/20 text-bronzeDark'}">${l.role || 'Buyer'}</span>
+            </td>
+            <td class="py-3 px-4">
+              <a href="${waFollow}" target="_blank" rel="noopener noreferrer" class="text-bronzeDark font-medium underline hover:text-obsidian">${l.phone || '-'}</a>
+            </td>
+            <td class="py-3 px-4 text-charcoal">${l.email || '-'}</td>
+            <td class="py-3 px-4 text-obsidian">${l.purpose || '-'}</td>
+            <td class="py-3 px-4 font-semibold text-obsidian whitespace-nowrap">${l.budget || '-'}</td>
+            <td class="py-3 px-4 text-charcoal whitespace-nowrap">${l.source || 'Direct'} · ${l.video || '-'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function pickTrackingSlug(slug) {
+      document.getElementById('trkVideoName').value = slug;
+      updateTrackingPreview();
+    }
+
+    function updateTrackingPreview() {
+      const base = (document.getElementById('trkBaseUrl').value.trim() || 'https://penangprime.netlify.app').replace(/\/+$/, '');
+      const platform = document.getElementById('trkPlatform').value || 'yt';
+      const rawName = (document.getElementById('trkVideoName').value || '').trim();
+      const hasNonAscii = /[^\x00-\x7F]/.test(rawName);
+      document.getElementById('trkChineseHint').classList.toggle('hidden', !hasNonAscii);
+      const slug = rawName ? rawName.replace(/\s+/g, '-').toLowerCase() : 'ep01';
+      document.getElementById('trkGeneratedUrl').value = `${base}/#${platform}-${slug}`;
+    }
+
+    function copyTrackingLink() {
+      const url = document.getElementById('trkGeneratedUrl').value;
+      if (!url) return;
+      copyTextFallback(url, '已复制清爽追踪链接！');
+    }
+
+    function copyAppsScriptCode() {
+      const scriptCode = `function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['Date/Time', 'Name', 'Role', 'Phone', 'Email', 'Purpose', 'Budget', 'Source', 'Video / Ad', 'Language']);
+  }
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    data.dateTime || new Date().toLocaleString(),
+    data.name || '',
+    data.role || '',
+    "'" + (data.phone || ''),
+    data.email || '',
+    data.purpose || '',
+    data.budget || '',
+    data.source || 'Direct',
+    data.video || '-',
+    data.language || 'zh'
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok' })).setMimeType(ContentService.MimeType.JSON);
+}`;
+      copyTextFallback(scriptCode, '已复制 Google Apps Script 脚本！请粘贴到 Google 表格 → 扩展程序 → Apps Script');
+    }
+
+    function exportLeadsCSV() {
+      if (!leadsData.length) {
+        showToast('暂无可导出的留资记录');
+        return;
+      }
+      const headers = ['DateTime', 'Name', 'Role', 'Phone', 'Email', 'Purpose', 'Budget', 'Source', 'Video', 'Language'];
+      const csvRows = [headers.join(',')];
+      leadsData.forEach(l => {
+        const row = [
+          l.timestamp ? new Date(l.timestamp).toLocaleString('zh-MY', { hour12: false }) : '',
+          l.name || '', l.role || '', l.phone || '', l.email || '',
+          l.purpose || '', l.budget || '', l.source || 'Direct', l.video || '-', l.language || 'zh'
+        ].map(v => `"${String(v).replace(/"/g, '""')}"`);
+        csvRows.push(row.join(','));
+      });
+      const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `PENANG_PRIME_Leads_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已导出 CSV 客户名单');
+    }
+
+    function resetVisitorLockForTest() {
+      isUnlocked = false;
+      visitorProfile = null;
+      compareList = [];
+      try { localStorage.removeItem(LOCAL_PROFILE_KEY); } catch (_) {}
+      closeAdminDashboard();
+      updateLockUI();
+      openRegisterModal();
+      showToast('已重置为未注册锁定状态');
+    }
+
+    // =========================================================================
+    // 14. VISUAL CMS EDITOR (INLINE TEXT EDIT, MULTI-PHOTO UPLOAD, MOVE/DELETE BOXES)
+    // =========================================================================
+    const CMS_DB_NAME = 'penang_prime_cms_db_v1';
+    const CMS_STORE_NAME = 'cms_state';
+    let isCmsEditMode = false;
+    let pendingCmsPhotoKey = null;
+    let pendingCmsMultiProjId = null;
+    let restoreConfirmArmed = false;
+
+    const DEFAULT_CMS_STATE = {
+      texts: { zh: {}, en: {} },
+      images: {},
+      galleries: {},
+      hiddenBoxes: [],
+      boxOrders: {}
+    };
+
+    // Embedded CMS state hook for exported HTML files
+    let cmsState = window.__EMBEDDED_CMS_STATE__
+      ? JSON.parse(JSON.stringify(window.__EMBEDDED_CMS_STATE__))
+      : JSON.parse(JSON.stringify(DEFAULT_CMS_STATE));
+
+    function openCmsDb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+        const req = indexedDB.open(CMS_DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const idb = e.target.result;
+          if (!idb.objectStoreNames.contains(CMS_STORE_NAME)) {
+            idb.createObjectStore(CMS_STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadCmsStateFromDb() {
+      if (window.__EMBEDDED_CMS_STATE__) {
+        syncProjectsFromCmsState();
+        return;
+      }
+      try {
+        const idb = await openCmsDb();
+        const tx = idb.transaction(CMS_STORE_NAME, 'readonly');
+        const req = tx.objectStore(CMS_STORE_NAME).get('main');
+        await new Promise((res) => {
+          req.onsuccess = () => {
+            if (req.result) cmsState = Object.assign(JSON.parse(JSON.stringify(DEFAULT_CMS_STATE)), req.result);
+            res();
+          };
+          req.onerror = () => res();
+        });
+      } catch (e) {
+        console.warn('CMS DB load fallback:', e);
+      }
+      syncProjectsFromCmsState();
+    }
+
+    async function saveCmsStateToDb() {
+      try {
+        const idb = await openCmsDb();
+        const tx = idb.transaction(CMS_STORE_NAME, 'readwrite');
+        tx.objectStore(CMS_STORE_NAME).put(cmsState, 'main');
+      } catch (e) {
+        console.warn('CMS DB save warning:', e);
+      }
+    }
+
+    function syncProjectsFromCmsState() {
+      PROJECTS.forEach(p => {
+        if (cmsState.images[`proj_${p.id}_cover`]) {
+          p.coverImg = cmsState.images[`proj_${p.id}_cover`];
+        }
+        if (cmsState.galleries[p.id] && Array.isArray(cmsState.galleries[p.id]) && cmsState.galleries[p.id].length) {
+          p.gallery = [...cmsState.galleries[p.id]];
+        }
+      });
+    }
+
+    function enterCmsEditMode() {
+      isCmsEditMode = true;
+      document.body.classList.add('cms-edit-mode');
+      document.getElementById('cmsEditorBar').classList.remove('hidden');
+      closeRegisterModal();
+      // Temporarily show full content while editing
+      if (!isUnlocked) {
+        document.getElementById('calcLockOverlay').classList.add('hidden');
+        document.getElementById('calcInner').classList.remove('blur-locked');
+      }
+      renderProperties();
+      renderInsights();
+      applyCmsToDom(document);
+      showToast('已进入可视化编辑模式：可直接改字、换图、添加多图、移动或删除模块');
+    }
+
+    function exitCmsEditMode() {
+      isCmsEditMode = false;
+      document.body.classList.remove('cms-edit-mode');
+      document.getElementById('cmsEditorBar').classList.add('hidden');
+      document.querySelectorAll('[contenteditable="true"]').forEach(el => el.removeAttribute('contenteditable'));
+      updateLockUI();
+      showToast('已退出编辑模式，所有修改已自动保存');
+    }
+
+    function applyCmsToDom(root = document) {
+      // 1. Apply hero & custom images
+      if (cmsState.images.hero_bg) {
+        const heroImg = document.querySelector('[data-cms-img="hero_bg"]');
+        if (heroImg) heroImg.src = cmsState.images.hero_bg;
+      }
+
+      // 2. Apply box order & hidden boxes
+      Object.entries(cmsState.boxOrders || {}).forEach(([parentId, orderIds]) => {
+        const parent = document.getElementById(parentId);
+        if (!parent || !Array.isArray(orderIds)) return;
+        orderIds.forEach(boxId => {
+          const child = parent.querySelector(`:scope > [data-cms-box="${boxId}"]`);
+          if (child) parent.appendChild(child);
+        });
+      });
+
+      root.querySelectorAll('[data-cms-box]').forEach(box => {
+        const boxId = box.getAttribute('data-cms-box');
+        if (cmsState.hiddenBoxes.includes(boxId)) {
+          box.classList.add('hidden');
+        } else {
+          box.classList.remove('hidden');
+        }
+
+        // Inject move/delete toolbar if not present
+        if (!box.querySelector(':scope > .cms-box-toolbar')) {
+          const tb = document.createElement('div');
+          tb.className = 'cms-box-toolbar absolute top-2 right-2 z-30 items-center gap-1 p-1 rounded-full bg-obsidian/90 text-white border border-bronze/60 shadow-lg text-[11px]';
+          tb.innerHTML = `
+            <button type="button" onclick="cmsMoveBox('${boxId}', -1, event)" title="上移/前移" class="w-6 h-6 rounded-full hover:bg-white/20 flex items-center justify-center">↑</button>
+            <button type="button" onclick="cmsMoveBox('${boxId}', 1, event)" title="下移/后移" class="w-6 h-6 rounded-full hover:bg-white/20 flex items-center justify-center">↓</button>
+            <button type="button" onclick="cmsDeleteBox('${boxId}', event)" title="删除整个模块" class="w-6 h-6 rounded-full hover:bg-red-600 flex items-center justify-center">🗑</button>
+          `;
+          box.appendChild(tb);
+        }
+      });
+
+      // 3. Apply saved text overrides & make text inline-editable when in CMS mode
+      const langTexts = (cmsState.texts && cmsState.texts[currentLang]) ? cmsState.texts[currentLang] : {};
+      const editableSelector = 'h1, h2, h3, h4, p, li span, [data-i18n]';
+      let autoIdx = 0;
+      root.querySelectorAll(editableSelector).forEach(el => {
+        if (el.closest('#cmsEditorBar') || el.closest('.cms-box-toolbar') || el.closest('#adminDashboardModal') || el.closest('#adminPinModal')) return;
+        let tKey = el.getAttribute('data-cms-text') || el.getAttribute('data-i18n');
+        if (!tKey) {
+          const box = el.closest('[data-cms-box]');
+          const prefix = box ? box.getAttribute('data-cms-box') : 'global';
+          tKey = `${prefix}__${el.tagName.toLowerCase()}_${autoIdx++}`;
+          el.setAttribute('data-cms-text', tKey);
+        }
+        if (langTexts[tKey] !== undefined) {
+          el.innerHTML = langTexts[tKey];
+        }
+        if (isCmsEditMode) {
+          el.setAttribute('contenteditable', 'true');
+          if (!el.dataset.cmsBound) {
+            el.dataset.cmsBound = '1';
+            el.addEventListener('click', (ev) => {
+              if (isCmsEditMode) ev.stopPropagation();
+            });
+            el.addEventListener('blur', () => {
+              if (!isCmsEditMode) return;
+              if (!cmsState.texts[currentLang]) cmsState.texts[currentLang] = {};
+              cmsState.texts[currentLang][tKey] = el.innerHTML;
+              saveCmsStateToDb();
+            });
+          }
+        } else {
+          el.removeAttribute('contenteditable');
+        }
+      });
+    }
+
+    function cmsMoveBox(boxId, dir, e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      const box = document.querySelector(`[data-cms-box="${boxId}"]`);
+      if (!box || !box.parentElement) return;
+      const parent = box.parentElement;
+      const siblings = Array.from(parent.children).filter(c => c.hasAttribute('data-cms-box'));
+      const idx = siblings.indexOf(box);
+      const targetIdx = idx + dir;
+      if (targetIdx < 0 || targetIdx >= siblings.length) return;
+
+      if (dir < 0) parent.insertBefore(box, siblings[targetIdx]);
+      else parent.insertBefore(box, siblings[targetIdx].nextSibling);
+
+      if (parent.id) {
+        cmsState.boxOrders[parent.id] = Array.from(parent.children)
+          .filter(c => c.hasAttribute('data-cms-box'))
+          .map(c => c.getAttribute('data-cms-box'));
+        saveCmsStateToDb();
+      }
+      showToast('模块顺序已调整');
+    }
+
+    function cmsDeleteBox(boxId, e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      if (!cmsState.hiddenBoxes.includes(boxId)) {
+        cmsState.hiddenBoxes.push(boxId);
+        saveCmsStateToDb();
+      }
+      const box = document.querySelector(`[data-cms-box="${boxId}"]`);
+      if (box) box.classList.add('hidden');
+      showToast('已隐藏该模块（可点击顶部「恢复默认」还原）');
+    }
+
+    function compressImageFile(file, maxW = 1400, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const w = Math.round(img.width * scale);
+            const h = Math.round(img.height * scale);
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function triggerCmsPhotoUpload(key, e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      pendingCmsPhotoKey = key;
+      const input = document.getElementById('cmsHiddenFileInput');
+      input.value = '';
+      input.click();
+    }
+
+    async function handleCmsPhotoSelected(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !pendingCmsPhotoKey) return;
+      try {
+        const dataUrl = await compressImageFile(file);
+        if (pendingCmsPhotoKey === 'hero_bg') {
+          cmsState.images.hero_bg = dataUrl;
+          const el = document.querySelector('[data-cms-img="hero_bg"]');
+          if (el) el.src = dataUrl;
+        } else if (pendingCmsPhotoKey.endsWith('_cover')) {
+          const projId = pendingCmsPhotoKey.replace(/^proj_/, '').replace(/_cover$/, '');
+          cmsState.images[pendingCmsPhotoKey] = dataUrl;
+          const p = PROJECTS.find(x => x.id === projId);
+          if (p) {
+            p.coverImg = dataUrl;
+            if (!p.gallery || !p.gallery.length) p.gallery = [dataUrl];
+            else p.gallery[0] = dataUrl;
+            cmsState.galleries[projId] = [...p.gallery];
+          }
+          renderProperties();
+        } else if (pendingCmsPhotoKey.includes('_gal_')) {
+          const match = pendingCmsPhotoKey.match(/^proj_(.+)_gal_(\d+)$/);
+          if (match) {
+            const projId = match[1];
+            const gIdx = Number(match[2]);
+            const p = PROJECTS.find(x => x.id === projId);
+            if (p) {
+              if (!p.gallery) p.gallery = [p.coverImg];
+              p.gallery[gIdx] = dataUrl;
+              if (gIdx === 0) {
+                p.coverImg = dataUrl;
+                cmsState.images[`proj_${projId}_cover`] = dataUrl;
+              }
+              cmsState.galleries[projId] = [...p.gallery];
+              renderProperties();
+              openProjectModal(projId, gIdx);
+            }
+          }
+        }
+        await saveCmsStateToDb();
+        showToast('照片已更新并保存');
+      } catch (err) {
+        console.error(err);
+        showToast('图片处理失败，请重试');
+      }
+    }
+
+    function triggerCmsMultiPhotoUpload(projId, e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      pendingCmsMultiProjId = projId;
+      const input = document.getElementById('cmsMultiPhotoInput');
+      input.value = '';
+      input.click();
+    }
+
+    async function handleCmsMultiPhotoSelected(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length || !pendingCmsMultiProjId) return;
+      const p = PROJECTS.find(x => x.id === pendingCmsMultiProjId);
+      if (!p) return;
+      if (!p.gallery) p.gallery = [p.coverImg];
+
+      showToast(`正在处理 ${files.length} 张照片...`);
+      for (const file of files) {
+        try {
+          const dataUrl = await compressImageFile(file);
+          p.gallery.push(dataUrl);
+        } catch (err) {
+          console.warn('Skip image:', err);
+        }
+      }
+      cmsState.galleries[p.id] = [...p.gallery];
+      await saveCmsStateToDb();
+      openProjectModal(p.id, p.gallery.length - 1);
+      showToast(`已成功添加 ${files.length} 张照片`);
+    }
+
+    async function deleteProjectGalleryPhoto(projId, idx, e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      const p = PROJECTS.find(x => x.id === projId);
+      if (!p || !p.gallery || p.gallery.length <= 1) return;
+      p.gallery.splice(idx, 1);
+      if (idx === 0) {
+        p.coverImg = p.gallery[0];
+        cmsState.images[`proj_${projId}_cover`] = p.coverImg;
+      }
+      cmsState.galleries[projId] = [...p.gallery];
+      await saveCmsStateToDb();
+      renderProperties();
+      openProjectModal(projId, Math.max(0, idx - 1));
+      showToast('已删除该照片');
+    }
+
+    async function restoreAllCmsChanges() {
+      if (!restoreConfirmArmed) {
+        restoreConfirmArmed = true;
+        showToast('再点一次「恢复默认」确认清除所有文字、照片与模块修改');
+        setTimeout(() => { restoreConfirmArmed = false; }, 4000);
+        return;
+      }
+      restoreConfirmArmed = false;
+      cmsState = JSON.parse(JSON.stringify(DEFAULT_CMS_STATE));
+      await saveCmsStateToDb();
+      window.location.reload();
+    }
+
+    function exportEditedHtml() {
+      // Clone current document cleanly without edit-mode artifacts
+      const wasEditing = isCmsEditMode;
+      if (wasEditing) {
+        document.body.classList.remove('cms-edit-mode');
+        document.getElementById('cmsEditorBar').classList.add('hidden');
+        document.querySelectorAll('[contenteditable="true"]').forEach(el => el.removeAttribute('contenteditable'));
+      }
+      const stateScript = `<script>window.__EMBEDDED_CMS_STATE__ = ${JSON.stringify(cmsState)};<\/script>`;
+      let html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      html = html.replace(/<script>window\.__EMBEDDED_CMS_STATE__[\s\S]*?<\/script>/g, '');
+      html = html.replace('</head>', `  ${stateScript}\n</head>`);
+
+      if (wasEditing) {
+        document.body.classList.add('cms-edit-mode');
+        document.getElementById('cmsEditorBar').classList.remove('hidden');
+        applyCmsToDom(document);
+      }
+
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已导出包含全部最新照片与文字的 index.html');
+    }
+
+    // =========================================================================
+    // 15. EXPOSE GLOBAL HANDLERS & INITIALIZE APP
+    // =========================================================================
+    Object.assign(window, {
+      toggleLanguage,
+      openRegisterModal,
+      closeRegisterModal,
+      selectRegRole,
+      selectRegPurpose,
+      handleRegistrationSubmit,
+      matchVisitorProfile,
+      quickFilterFromStat,
+      setRegionFilter,
+      setPurposeFilter,
+      handleTenure,
+      handleSort,
+      handleSearch,
+      clearSearch,
+      resetAllFilters,
+      setViewMode,
+      handleProjectCardClick,
+      openProjectModal,
+      closeProjectModal,
+      switchModalImg,
+      stepModalImg,
+      toggleCompare,
+      clearCompare,
+      handleCompareNavClick,
+      openCompareModal,
+      closeCompareModal,
+      sendCompareToWhatsApp,
+      updateCalculator,
+      sendCalcToWhatsApp,
+      openInsightModal,
+      closeInsightModal,
+      openGeneralWhatsApp,
+      openProjectWhatsApp,
+      requestVRTourWhatsApp,
+      copySocialHandle,
+      handleVipAccessTap,
+      handleBrandLogoTap,
+      openAdminPinModal,
+      closeAdminPinModal,
+      verifyAdminPin,
+      openAdminDashboard,
+      closeAdminDashboard,
+      openLeadsFromCms,
+      setAdminFilter,
+      pickTrackingSlug,
+      updateTrackingPreview,
+      copyTrackingLink,
+      copyAppsScriptCode,
+      exportLeadsCSV,
+      resetVisitorLockForTest,
+      enterCmsEditMode,
+      exitCmsEditMode,
+      cmsMoveBox,
+      cmsDeleteBox,
+      triggerCmsPhotoUpload,
+      handleCmsPhotoSelected,
+      triggerCmsMultiPhotoUpload,
+      handleCmsMultiPhotoSelected,
+      deleteProjectGalleryPhoto,
+      restoreAllCmsChanges,
+      exportEditedHtml
+    });
+
+    // Close modals on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeProjectModal();
+        closeCompareModal();
+        closeInsightModal();
+        closeAdminPinModal();
+        closeAdminDashboard();
+      }
+    });
+
+    // Boot Application
+    async function bootApp() {
+      await loadCmsStateFromDb();
+      applyTranslations();
+      initFirebase();
+      // 进站即刻弹出 VIP 注册页（未注册访客）
+      if (!isUnlocked) {
+        openRegisterModal();
+      }
+    }
+    bootApp();
+  </script>
+</body>
+</html>
